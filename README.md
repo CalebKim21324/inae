@@ -1,36 +1,32 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Inae · 인애
 
-## Getting Started
+A quiet, private place to keep your days.
 
-First, run the development server:
+*인애 (in-ae)* is the Korean word for *hesed*: steadfast, loving-kindness. Inae isn't a productivity app. It's a place to be yourself, keep what's on your mind, write about your days, and come back to them later, because time goes by fast.
+
+## What's inside
+
+- **Today** · the date, your current chapter of life, a gentle journal prompt, your Google Calendar, what's on your mind, and *On this day*: what you wrote a month and a year ago.
+- **Journal** · distraction-free writing with autosave, an optional mood, grouped by month.
+- **Thoughts** · two-second capture from anywhere (Ctrl/⌘K, or + on phone). Keep what matters; let the rest go.
+
+Coming next: Moments (photos with a line), Chapters and a Timeline, Values & Goals, and Faith.
+
+## Privacy
+
+Single-user by design. Sign-in is Google-only, limited to an allowlist of emails, and every database row is protected by Postgres row-level security. No AI and no analytics.
+
+## Stack
+
+Next.js 15 (App Router) · React 19 · TypeScript · Tailwind CSS 4 · Supabase (Auth, Postgres, Storage) · node-ical
+
+## Run locally
 
 ```bash
+npm install
+cp .env.example .env.local   # fill in Supabase URL + publishable key, allowed email, optional calendar
 npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
-
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
-
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
-
-## Learn More
-
-To learn more about Next.js, take a look at the following resources:
-
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
-
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
-
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+Database: run `supabase/migrations/0001_init.sql` once in the Supabase SQL Editor.
+Google sign-in: enable the Google provider in Supabase and add `http://localhost:3000/auth/callback` to its redirect URLs.

@@ -1,26 +1,82 @@
 @import "tailwindcss";
 
+/* Dark mode follows the .dark class set by next-themes. */
+@custom-variant dark (&:where(.dark, .dark *));
+
+/*
+ * Inae palette: warm paper, soft ink, and a muted rose for 인애 (loving-kindness).
+ * Components use these tokens (bg-paper, text-ink, border-line, text-rose …),
+ * so light/dark is handled here in one place.
+ */
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
+  --paper: #faf7f2;
+  --surface: #ffffff;
+  --ink: #1f1a17;
+  --ink-soft: #4a423c;
+  --muted: #8a8079;
+  --line: #ebe5dd;
+  --rose: #b4596b;
+  --rose-soft: #f6e9ea;
+}
+
+.dark {
+  --paper: #141110;
+  --surface: #1c1816;
+  --ink: #f3eee9;
+  --ink-soft: #d6cec7;
+  --muted: #9a9089;
+  --line: #2c2623;
+  --rose: #e391a0;
+  --rose-soft: #35232a;
 }
 
 @theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
+  --color-paper: var(--paper);
+  --color-surface: var(--surface);
+  --color-ink: var(--ink);
+  --color-ink-soft: var(--ink-soft);
+  --color-muted: var(--muted);
+  --color-line: var(--line);
+  --color-rose: var(--rose);
+  --color-rose-soft: var(--rose-soft);
+
+  --font-sans: var(--font-geist);
+  --font-serif: var(--font-newsreader);
   --font-mono: var(--font-geist-mono);
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
+html {
+  scroll-behavior: smooth;
 }
 
 body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  background: var(--paper);
+  color: var(--ink);
+  font-family: var(--font-geist), system-ui, sans-serif;
+  -webkit-font-smoothing: antialiased;
+}
+
+::selection {
+  background: var(--rose-soft);
+  color: var(--ink);
+}
+
+/* Journal writing surface: calm serif, generous line height. */
+.prose-journal {
+  font-family: var(--font-newsreader), Georgia, serif;
+  font-size: 1.1875rem;
+  line-height: 1.8;
+  color: var(--ink-soft);
+}
+
+/* Gentle fade-up for content as it appears. */
+@keyframes rise {
+  from { opacity: 0; transform: translateY(6px); }
+  to { opacity: 1; transform: none; }
+}
+.rise {
+  animation: rise 0.5s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+@media (prefers-reduced-motion: reduce) {
+  .rise { animation: none; }
 }
