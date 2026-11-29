@@ -65,3 +65,25 @@ export interface MomentView {
   /** A drawn scene when there are no photos (saved, or picked on the fly). */
   art: MomentArt | null
 }
+
+export interface CoreValue {
+  id: string
+  name: string
+  why: string | null
+  position: number
+  created_at: string
+}
+
+export type GoalHorizon = "week" | "month" | "season" | "year"
+export type GoalStatus = "open" | "done" | "let_go"
+
+export interface Goal {
+  id: string
+  value_id: string | null
+  title: string
+  horizon: GoalHorizon
+  status: GoalStatus
+  note: string | null
+  due_on: string | null
+  created_at: string
+}

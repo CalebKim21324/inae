@@ -3,7 +3,7 @@
 import Link from "next/link"
 import { usePathname } from "next/navigation"
 import { motion } from "motion/react"
-import { Feather, Plus } from "lucide-react"
+import { Compass, Feather, Plus } from "lucide-react"
 
 import { SPRING } from "@/components/motion"
 import { NAV, isActive } from "@/components/shell/nav"
@@ -13,10 +13,9 @@ import ThemeToggle from "@/components/shell/theme-toggle"
 /** Phone: a slim top bar (thoughts + theme) and bottom tabs with capture in the middle. */
 export default function MobileNav() {
   const pathname = usePathname()
-  const tabs = NAV.filter((n) => n.href !== "/thoughts")
+  const tabs = NAV.filter((n) => n.href !== "/thoughts" && n.href !== "/values")
   const left = tabs.slice(0, 2)
   const right = tabs.slice(2)
-  const thoughtsActive = isActive(pathname, "/thoughts")
 
   const tab = ({ href, label, icon: Icon }: (typeof NAV)[number]) => {
     const active = isActive(pathname, href)
@@ -38,13 +37,19 @@ export default function MobileNav() {
           Inae
         </Link>
         <div className="flex items-center gap-2">
-          <Link
-            href="/thoughts"
-            aria-label="Thoughts"
-            className={`press flex h-8 w-8 items-center justify-center rounded-full ${thoughtsActive ? "bg-rose-soft text-rose" : "text-muted"}`}
-          >
-            <Feather className="h-4 w-4" />
-          </Link>
+          {[
+            { href: "/thoughts", label: "Thoughts", Icon: Feather },
+            { href: "/values", label: "Values", Icon: Compass },
+          ].map(({ href, label, Icon }) => (
+            <Link
+              key={href}
+              href={href}
+              aria-label={label}
+              className={`press flex h-8 w-8 items-center justify-center rounded-full ${isActive(pathname, href) ? "bg-rose-soft text-rose" : "text-muted"}`}
+            >
+              <Icon className="h-4 w-4" />
+            </Link>
+          ))}
           <ThemeToggle compact />
         </div>
       </header>

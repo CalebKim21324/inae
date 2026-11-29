@@ -33,7 +33,7 @@ export default async function Today() {
   ]
   const pastList = pastDays.map((p) => p.day)
 
-  const [chapterRes, todayRes, thoughtsRes, pastRes, pastMomentsRes, momentsRes, verseRes] = await Promise.all([
+  const [chapterRes, todayRes, thoughtsRes, pastRes, pastMomentsRes, momentsRes, verseRes, valuesRes] = await Promise.all([
     supabase.from("chapters").select("*").is("ends_on", null).order("starts_on", { ascending: false }).limit(1),
     supabase.from("entries").select("id, title, body").eq("entry_date", today).order("created_at").limit(1),
     supabase.from("thoughts").select("id, body").eq("status", "inbox").order("created_at", { ascending: false }).limit(3),
@@ -41,6 +41,7 @@ export default async function Today() {
     supabase.from("moments").select("*").in("moment_date", pastList),
     supabase.from("moments").select("*").order("moment_date", { ascending: false }).order("created_at", { ascending: false }).limit(4),
     supabase.from("verses").select("reference, text").order("saved_on", { ascending: false }).limit(1),
+    supabase.from("core_values").select("name").order("position"),
   ])
 
   const chapter = (chapterRes.data?.[0] as Chapter | undefined) ?? null
@@ -56,6 +57,8 @@ export default async function Today() {
     text: "For I desire steadfast love and not sacrifice, the knowledge of God rather than burnt offerings.",
   }
 
+  const values = valuesRes.data ?? []
+  const livingBy = values.length ? values[daysBetween("2026-01-01", today) % values.length]?.name : null
   const written = !!todayEntry && !!(todayEntry.title || todayEntry.body)
   const hasPast = pastEntries.length + pastMoments.length > 0
 
@@ -73,7 +76,13 @@ export default async function Today() {
             <span className="text-muted">· day {daysBetween(chapter.starts_on, today) + 1}</span>
             <ArrowRight className="h-3.5 w-3.5 -translate-x-1 text-muted opacity-0 transition-all group-hover:translate-x-0 group-hover:opacity-100" />
           </Link>
-        ) : (
+        ) : null}
+        {livingBy && (
+          <Link href="/values" className="mt-1 flex w-fit items-center gap-1.5 text-xs text-muted transition-colors hover:text-rose">
+            Living by <span className="font-serif text-sm text-ink-soft">{livingBy}</span> today
+          </Link>
+        )}
+        {!chapter && (
           <form action={createChapter} className="mt-5 flex flex-wrap items-center gap-2 text-sm">
             <span className="text-muted">Name the season you&apos;re in:</span>
             <input

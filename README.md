@@ -10,11 +10,12 @@ A quiet, private place to keep your days.
 - **Journal** · distraction-free writing with autosave, an optional mood, grouped by month.
 - **Moments** · a photo (or a few) and a line. Resized in the browser, stored in a private bucket, opened in a swipeable lightbox.
 - **Timeline** · chapters (named seasons of life), journal pages and moments on one scrolling line.
+- **Values** · name what you live by (drag to order), and hold a few gentle intentions for this week, month, season or year. Mark them grown, or let them go.
 - **Thoughts** · two-second capture from anywhere (Ctrl/⌘K, or + on phone). Keep what matters; let the rest go.
 
 Light, dark or system theme, with gentle motion throughout (and none if your device asks for reduced motion).
 
-Coming next: Values & Goals, Faith, and a month in review.
+Coming next: Faith (verses, prayers, a reading log) and a month in review.
 
 ## Privacy
 

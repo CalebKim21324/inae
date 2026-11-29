@@ -6,7 +6,7 @@ import { redirect } from "next/navigation"
 import { createClient } from "@/lib/supabase/server"
 import { isoDay, promptFor, shiftDay } from "@/lib/dates"
 import { drawArt } from "@/lib/art-ai"
-import type { ThoughtStatus } from "@/lib/types"
+import type { GoalHorizon, GoalStatus, ThoughtStatus } from "@/lib/types"
 
 /* ── Session ─────────────────────────────────────────────────────────────── */
 
@@ -197,4 +197,72 @@ export async function redrawMoment(id: string, attempt: number) {
   revalidatePath("/timeline")
   revalidatePath("/")
   return { ok: true as const, art, saved: !error }
+}
+
+/* ── Values & Goals ──────────────────────────────────────────────────────── */
+
+const touchValues = () => {
+  revalidatePath("/values")
+  revalidatePath("/")
+}
+
+export async function addValue(name: string, why: string) {
+  const n = name.trim()
+  if (!n) return { ok: false as const }
+  const supabase = await createClient()
+  const { data: last } = await supabase.from("core_values").select("position").order("position", { ascending: false }).limit(1)
+  const { data, error } = await supabase
+    .from("core_values")
+    .insert({ name: n, why: why.trim() || null, position: (last?.[0]?.position ?? -1) + 1 })
+    .select("*")
+    .single()
+  touchValues()
+  return error ? { ok: false as const } : { ok: true as const, value: data }
+}
+
+export async function updateValue(id: string, name: string, why: string) {
+  if (!name.trim()) return
+  const supabase = await createClient()
+  await supabase.from("core_values").update({ name: name.trim(), why: why.trim() || null }).eq("id", id)
+  touchValues()
+}
+
+export async function deleteValue(id: string) {
+  const supabase = await createClient()
+  await supabase.from("core_values").delete().eq("id", id)
+  touchValues()
+}
+
+/** Save a new order after dragging (ids from first to last). */
+export async function reorderValues(ids: string[]) {
+  const supabase = await createClient()
+  await Promise.all(ids.map((id, position) => supabase.from("core_values").update({ position }).eq("id", id)))
+  touchValues()
+}
+
+const HORIZONS: GoalHorizon[] = ["week", "month", "season", "year"]
+
+export async function addGoal(input: { title: string; horizon: GoalHorizon; value_id: string | null }) {
+  const title = input.title.trim()
+  if (!title || !HORIZONS.includes(input.horizon)) return { ok: false as const }
+  const supabase = await createClient()
+  const { data, error } = await supabase
+    .from("goals")
+    .insert({ title, horizon: input.horizon, value_id: input.value_id || null })
+    .select("*")
+    .single()
+  touchValues()
+  return error ? { ok: false as const } : { ok: true as const, goal: data }
+}
+
+export async function setGoalStatus(id: string, status: GoalStatus) {
+  const supabase = await createClient()
+  await supabase.from("goals").update({ status }).eq("id", id)
+  touchValues()
+}
+
+export async function deleteGoal(id: string) {
+  const supabase = await createClient()
+  await supabase.from("goals").delete().eq("id", id)
+  touchValues()
 }
