@@ -72,3 +72,25 @@ export function promptFor(day: string) {
   const n = day.split("-").reduce((s, part) => s + Number(part), 0)
   return PROMPTS[n % PROMPTS.length]
 }
+
+/** Minutes since midnight for an instant, in the user's time zone. */
+export function minutesOfDay(d: Date) {
+  const [h, m] = new Intl.DateTimeFormat("en-GB", { hour: "2-digit", minute: "2-digit", hourCycle: "h23", timeZone: TIME_ZONE })
+    .format(d)
+    .split(":")
+    .map(Number)
+  return h * 60 + m
+}
+
+/** A quiet line under the greeting, by time of day. */
+export function dayLine(d: Date = new Date()) {
+  const hour = Math.floor(minutesOfDay(d) / 60)
+  if (hour < 5) return "The world is quiet. Be gentle with yourself."
+  if (hour < 12) return "A new day. Here's what you're carrying into it."
+  if (hour < 17) return "Halfway through. Take a breath."
+  if (hour < 21) return "Let the day settle. What's worth keeping?"
+  return "Before you sleep, a few words about today."
+}
+
+/** Morning (before noon): lead with intention. Later: lead with reflection. */
+export const isMorning = (d: Date = new Date()) => minutesOfDay(d) < 12 * 60

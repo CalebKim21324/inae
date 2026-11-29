@@ -53,7 +53,7 @@ export default async function TimelinePage() {
   for (const r of rows) months.set(monthOf(r.day), [...(months.get(monthOf(r.day)) ?? []), r])
 
   return (
-    <Stagger>
+    <Stagger className="mx-auto max-w-3xl">
       <Item>
         <p className="label">Your story so far</p>
         <h1 className="mt-2 font-serif text-4xl text-ink">Timeline</h1>

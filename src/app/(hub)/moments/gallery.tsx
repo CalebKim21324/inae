@@ -39,7 +39,7 @@ export default function Gallery({ moments, openId }: { moments: MomentView[]; op
         {[...months.entries()].map(([month, list]) => (
           <section key={month}>
             <h2 className="label text-rose">{month}</h2>
-            <div className="mt-4 columns-2 gap-3 md:columns-3">
+            <div className="mt-4 columns-2 gap-3 md:columns-3 lg:columns-4">
               <AnimatePresence>
                 {list.map((m, i) => (
                   <motion.button

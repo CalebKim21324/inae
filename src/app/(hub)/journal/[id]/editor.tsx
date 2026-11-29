@@ -64,7 +64,7 @@ export default function Editor({ entry }: { entry: Entry }) {
   const words = body.trim() ? body.trim().split(/\s+/).length : 0
 
   return (
-    <motion.article initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.6, ease: EASE }}>
+    <motion.article className="mx-auto max-w-3xl" initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.6, ease: EASE }}>
       <div className="flex items-center justify-between text-xs text-muted">
         <Link href="/journal" className="inline-flex items-center gap-1.5 hover:text-ink">
           <ArrowLeft className="h-3.5 w-3.5" /> Journal

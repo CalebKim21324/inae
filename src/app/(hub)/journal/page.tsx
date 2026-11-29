@@ -38,7 +38,7 @@ export default async function JournalPage() {
   }
 
   return (
-    <Stagger>
+    <Stagger className="mx-auto max-w-3xl">
       <Item className="flex items-end justify-between gap-4">
         <div>
           <p className="label">{entries.length} {entries.length === 1 ? "page" : "pages"}</p>

@@ -5,7 +5,7 @@
 export default function Loading() {
   const bar = "rounded-full bg-line/70 animate-pulse"
   return (
-    <div aria-busy="true" aria-label="Loading" className="space-y-6">
+    <div aria-busy="true" aria-label="Loading" className="mx-auto max-w-3xl space-y-6">
       <div>
         <div className={`${bar} h-2.5 w-28`} />
         <div className={`${bar} mt-4 h-9 w-64`} />

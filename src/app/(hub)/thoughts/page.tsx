@@ -14,7 +14,7 @@ export default async function ThoughtsPage() {
   const { data } = await supabase.from("thoughts").select("*").neq("status", "archived").order("created_at", { ascending: false })
 
   return (
-    <Stagger>
+    <Stagger className="mx-auto max-w-3xl">
       <Item>
         <p className="label">Whatever is lingering</p>
         <h1 className="mt-2 font-serif text-4xl text-ink">Thoughts</h1>

@@ -16,7 +16,7 @@ export default async function ValuesPage() {
   ])
 
   return (
-    <Stagger>
+    <Stagger className="mx-auto max-w-3xl">
       <Item>
         <p className="label">What you live by</p>
         <h1 className="mt-2 font-serif text-4xl text-ink">Values</h1>

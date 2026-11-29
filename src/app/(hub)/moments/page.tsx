@@ -21,14 +21,14 @@ export default async function MomentsPage({ searchParams }: { searchParams: Prom
   const moments = await withPhotoUrls(supabase, (data ?? []) as Moment[])
 
   return (
-    <Stagger>
+    <Stagger className="mx-auto max-w-5xl">
       <Item>
         <p className="label">{moments.length} kept</p>
         <h1 className="mt-2 font-serif text-4xl text-ink">Moments</h1>
         <p className="mt-2 text-sm text-ink-soft">A photo and a line. The easiest way to save a day before it slips by.</p>
       </Item>
 
-      <Item className="mt-8">
+      <Item className="mt-8 max-w-3xl">
         <Composer userId={auth?.claims?.sub ?? ""} today={isoDay()} />
       </Item>
 

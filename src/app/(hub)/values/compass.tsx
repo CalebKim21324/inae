@@ -6,10 +6,9 @@ import { Check, ChevronRight, GripVertical, Pencil, Plus, Trash2, Undo2, Wind, X
 
 import { addGoal, addValue, deleteGoal, deleteValue, reorderValues, setGoalStatus, updateValue } from "../actions"
 import type { CoreValue, Goal, GoalHorizon, GoalStatus } from "@/lib/types"
+import { VALUE_TINTS as TINTS } from "@/lib/values"
 import { EASE, SPRING } from "@/components/motion"
 
-/** Each value gets a soft tint (by position) that its intentions carry too. */
-const TINTS = ["#d17d8f", "#7fa58a", "#c4a77d", "#a395b0", "#7d9bb8", "#c98f6b"]
 const tintOf = (values: CoreValue[], id: string | null) => {
   const i = values.findIndex((v) => v.id === id)
   return i < 0 ? null : TINTS[i % TINTS.length]
