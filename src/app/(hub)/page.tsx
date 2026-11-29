@@ -1,14 +1,16 @@
 /* eslint-disable @next/next/no-img-element -- private, signed URLs; next/image adds nothing here */
 
+import { Suspense } from "react"
 import Link from "next/link"
 import { ArrowRight, CalendarDays, Feather, ImagePlus, Images } from "lucide-react"
 
 import { createClient } from "@/lib/supabase/server"
-import { calendarConfigured, formatDay, formatTime, getEvents, type CalendarEvent } from "@/lib/calendar"
-import { daysBetween, greeting, isoDay, longDate, promptFor, shiftDay, shortDate, zonedStart } from "@/lib/dates"
+import { daysBetween, greeting, isoDay, longDate, promptFor, shiftDay, shortDate } from "@/lib/dates"
 import { withPhotoUrls } from "@/lib/moments"
 import type { Chapter, Moment } from "@/lib/types"
 import InlineCapture from "@/components/inline-capture"
+import PendingButton from "@/components/pending-button"
+import CalendarBody, { CalendarSkeleton } from "./calendar-card"
 import MomentArtView from "@/components/moment-art"
 import { Card, Item, Stagger, Words } from "@/components/motion"
 import { createChapter, openToday } from "./actions"
@@ -31,7 +33,7 @@ export default async function Today() {
   ]
   const pastList = pastDays.map((p) => p.day)
 
-  const [chapterRes, todayRes, thoughtsRes, pastRes, pastMomentsRes, momentsRes, verseRes, events] = await Promise.all([
+  const [chapterRes, todayRes, thoughtsRes, pastRes, pastMomentsRes, momentsRes, verseRes] = await Promise.all([
     supabase.from("chapters").select("*").is("ends_on", null).order("starts_on", { ascending: false }).limit(1),
     supabase.from("entries").select("id, title, body").eq("entry_date", today).order("created_at").limit(1),
     supabase.from("thoughts").select("id, body").eq("status", "inbox").order("created_at", { ascending: false }).limit(3),
@@ -39,7 +41,6 @@ export default async function Today() {
     supabase.from("moments").select("*").in("moment_date", pastList),
     supabase.from("moments").select("*").order("moment_date", { ascending: false }).order("created_at", { ascending: false }).limit(4),
     supabase.from("verses").select("reference, text").order("saved_on", { ascending: false }).limit(1),
-    calendarConfigured ? getEvents(zonedStart(today), zonedStart(shiftDay(today, { days: 4 }))) : Promise.resolve([] as CalendarEvent[]),
   ])
 
   const chapter = (chapterRes.data?.[0] as Chapter | undefined) ?? null
@@ -55,11 +56,6 @@ export default async function Today() {
     text: "For I desire steadfast love and not sacrifice, the knowledge of God rather than burnt offerings.",
   }
 
-  const now = new Date().toISOString()
-  const tomorrowStart = zonedStart(shiftDay(today, { days: 1 })).toISOString()
-  const todaysEvents = events.filter((e) => e.start < tomorrowStart)
-  const upcoming = events.filter((e) => e.start >= tomorrowStart).slice(0, 4)
-  const nextId = todaysEvents.find((e) => !e.allDay && e.end > now)?.id
   const written = !!todayEntry && !!(todayEntry.title || todayEntry.body)
   const hasPast = pastEntries.length + pastMoments.length > 0
 
@@ -105,10 +101,10 @@ export default async function Today() {
           <p className="relative mt-4 font-serif text-2xl leading-snug text-ink-soft md:text-[1.7rem]">{promptFor(today)}</p>
         )}
         <form action={openToday} className="relative mt-6">
-          <button className="press group inline-flex items-center gap-2 rounded-full bg-ink px-5 py-2.5 text-sm font-medium text-paper shadow-soft hover:opacity-90">
+          <PendingButton className="press group inline-flex items-center gap-2 rounded-full bg-ink px-5 py-2.5 text-sm font-medium text-paper shadow-soft hover:opacity-90">
             {written ? "Continue" : "Write"}
             <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-1" />
-          </button>
+          </PendingButton>
         </form>
       </Card>
 
@@ -118,40 +114,9 @@ export default async function Today() {
           <p className="label flex items-center gap-2">
             <CalendarDays className="h-3.5 w-3.5 text-sage" /> Today
           </p>
-          {!calendarConfigured ? (
-            <p className="mt-4 text-sm text-muted">Connect your Google Calendar to see your day here.</p>
-          ) : todaysEvents.length === 0 ? (
-            <p className="mt-4 font-serif text-lg text-ink-soft">Nothing scheduled. An open day.</p>
-          ) : (
-            <ul className="mt-4 space-y-3">
-              {todaysEvents.map((e) => {
-                const past = !e.allDay && e.end <= now
-                const next = e.id === nextId
-                return (
-                  <li key={e.id} className={`flex items-center gap-3 text-sm transition-opacity ${past ? "opacity-45" : ""}`}>
-                    <span className="w-16 shrink-0 font-mono text-xs text-muted">{e.allDay ? "All day" : formatTime(e.start)}</span>
-                    {next && (
-                      <span className="relative flex h-2 w-2 shrink-0">
-                        <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-sage opacity-60" />
-                        <span className="relative inline-flex h-2 w-2 rounded-full bg-sage" />
-                      </span>
-                    )}
-                    <span className={`min-w-0 truncate ${next ? "font-medium text-ink" : "text-ink"}`}>{e.title}</span>
-                  </li>
-                )
-              })}
-            </ul>
-          )}
-          {upcoming.length > 0 && (
-            <ul className="mt-5 space-y-2 border-t border-line pt-4">
-              {upcoming.map((e) => (
-                <li key={e.id} className="flex gap-3 text-xs text-muted">
-                  <span className="w-16 shrink-0">{formatDay(e.start)}</span>
-                  <span className="truncate text-ink-soft">{e.title}</span>
-                </li>
-              ))}
-            </ul>
-          )}
+          <Suspense fallback={<CalendarSkeleton />}>
+            <CalendarBody today={today} />
+          </Suspense>
         </Card>
 
         {/* thoughts */}

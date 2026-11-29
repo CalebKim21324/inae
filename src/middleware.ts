@@ -30,9 +30,11 @@ export async function middleware(request: NextRequest) {
   })
 
   // Must run before any redirect so refreshed auth cookies are kept.
-  const {
-    data: { user },
-  } = await supabase.auth.getUser()
+  // getClaims() verifies the session token locally against the project's public
+  // signing key (cached), so most requests skip the ~200ms round trip to Supabase Auth.
+  // It only calls Supabase when the token needs refreshing.
+  const { data } = await supabase.auth.getClaims()
+  const user = data?.claims?.sub ?? null
 
   if (!user && !isPublic) {
     const url = request.nextUrl.clone()

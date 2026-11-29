@@ -5,6 +5,7 @@ import { ArrowUpRight, Plus } from "lucide-react"
 import { createClient } from "@/lib/supabase/server"
 import { MOOD_COLORS, MOODS, type Entry } from "@/lib/types"
 import { InView, Item, Stagger } from "@/components/motion"
+import PendingButton from "@/components/pending-button"
 import { newEntry } from "../actions"
 
 export const metadata: Metadata = { title: "Journal" }
@@ -44,9 +45,9 @@ export default async function JournalPage() {
           <h1 className="mt-2 font-serif text-4xl text-ink">Journal</h1>
         </div>
         <form action={newEntry}>
-          <button className="press inline-flex items-center gap-1.5 rounded-full border border-line bg-surface px-4 py-2 text-sm text-ink shadow-soft hover:border-rose/40">
+          <PendingButton className="press inline-flex items-center gap-1.5 rounded-full border border-line bg-surface px-4 py-2 text-sm text-ink shadow-soft hover:border-rose/40">
             <Plus className="h-4 w-4 text-rose" /> New entry
-          </button>
+          </PendingButton>
         </form>
       </Item>
 

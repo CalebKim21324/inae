@@ -8,12 +8,12 @@ export const SPRING = { type: "spring", stiffness: 420, damping: 34 } as const
 
 const container: Variants = {
   hidden: {},
-  show: { transition: { staggerChildren: 0.07, delayChildren: 0.03 } },
+  show: { transition: { staggerChildren: 0.035 } },
 }
 
 const item: Variants = {
-  hidden: { opacity: 0, y: 14, filter: "blur(4px)" },
-  show: { opacity: 1, y: 0, filter: "blur(0px)", transition: { duration: 0.65, ease: EASE } },
+  hidden: { opacity: 0, y: 10 },
+  show: { opacity: 1, y: 0, transition: { duration: 0.4, ease: EASE } },
 }
 
 /** Children marked <Item> fade up one after another. */
@@ -54,7 +54,7 @@ export function InView({ children, delay = 0, ...props }: HTMLMotionProps<"div">
       initial={{ opacity: 0, y: 18 }}
       whileInView={{ opacity: 1, y: 0 }}
       viewport={{ once: true, margin: "0px 0px -60px 0px" }}
-      transition={{ duration: 0.7, ease: EASE, delay }}
+      transition={{ duration: 0.5, ease: EASE, delay }}
       {...props}
     >
       {children}
@@ -66,7 +66,7 @@ export function InView({ children, delay = 0, ...props }: HTMLMotionProps<"div">
 export function Words({ text, className = "" }: { text: string; className?: string }) {
   const words = text.split(" ")
   return (
-    <motion.span initial="hidden" animate="show" variants={{ show: { transition: { staggerChildren: 0.08 } } }} className={className} aria-label={text}>
+    <motion.span initial="hidden" animate="show" variants={{ show: { transition: { staggerChildren: 0.05 } } }} className={className} aria-label={text}>
       {words.map((w, i) => (
         <motion.span
           key={i}
@@ -74,7 +74,7 @@ export function Words({ text, className = "" }: { text: string; className?: stri
           className="inline-block whitespace-pre"
           variants={{
             hidden: { opacity: 0, y: "0.35em", filter: "blur(6px)" },
-            show: { opacity: 1, y: 0, filter: "blur(0px)", transition: { duration: 0.7, ease: EASE } },
+            show: { opacity: 1, y: 0, filter: "blur(0px)", transition: { duration: 0.5, ease: EASE } },
           }}
         >
           {w}

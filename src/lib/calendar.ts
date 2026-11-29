@@ -22,6 +22,33 @@ export const calendarConfigured = Boolean(process.env.GOOGLE_CALENDAR_ICS_URL)
 
 const text = (v: unknown): string => (typeof v === "string" ? v : v && typeof v === "object" && "val" in v ? String((v as { val: unknown }).val) : "")
 
+// Parsed feeds, kept for 10 minutes: calendars don't need second-by-second freshness.
+type Feed = ReturnType<typeof ical.sync.parseICS>
+const FEED_TTL = 10 * 60 * 1000
+const feeds = new Map<string, { at: number; data: Feed }>()
+const inflight = new Map<string, Promise<Feed | null>>()
+
+function feed(url: string): Promise<Feed | null> {
+  const hit = feeds.get(url)
+  if (hit && Date.now() - hit.at < FEED_TTL) return Promise.resolve(hit.data)
+  if (!inflight.has(url)) {
+    inflight.set(
+      url,
+      fetch(url, { cache: "no-store", signal: AbortSignal.timeout(8000) })
+        .then(async (res) => {
+          if (!res.ok) return hit?.data ?? null
+          const data = ical.sync.parseICS(await res.text())
+          feeds.set(url, { at: Date.now(), data })
+          return data
+        })
+        .catch(() => hit?.data ?? null)
+        .finally(() => inflight.delete(url)),
+    )
+  }
+  // A stale copy is used instantly while the fresh one loads in the background.
+  return hit ? Promise.resolve(hit.data) : inflight.get(url)!
+}
+
 /** Events overlapping [from, to), recurring ones expanded, sorted by start. Empty on any error. */
 export async function getEvents(from: Date, to: Date): Promise<CalendarEvent[]> {
   const urls = (process.env.GOOGLE_CALENDAR_ICS_URL ?? "").split(",").map((u) => u.trim()).filter(Boolean)
@@ -30,10 +57,8 @@ export async function getEvents(from: Date, to: Date): Promise<CalendarEvent[]> 
   const results = await Promise.all(
     urls.map(async (url) => {
       try {
-        // Cache for 10 minutes; calendars don't need second-by-second freshness.
-        const res = await fetch(url, { next: { revalidate: 600 }, signal: AbortSignal.timeout(8000) })
-        if (!res.ok) return []
-        const data = ical.sync.parseICS(await res.text())
+        const data = await feed(url)
+        if (!data) return []
         const out: CalendarEvent[] = []
         for (const item of Object.values(data)) {
           if (!item || item.type !== "VEVENT") continue

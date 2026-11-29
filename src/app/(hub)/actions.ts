@@ -101,12 +101,15 @@ export async function deleteThought(id: string) {
 export async function openToday() {
   const supabase = await createClient()
   const today = isoDay()
-  const { data: existing } = await supabase.from("entries").select("id").eq("entry_date", today).order("created_at").limit(1)
+  const [{ data: existing }, chapterId] = await Promise.all([
+    supabase.from("entries").select("id").eq("entry_date", today).order("created_at").limit(1),
+    currentChapterId(),
+  ])
   if (existing?.[0]) redirect(`/journal/${existing[0].id}`)
 
   const { data, error } = await supabase
     .from("entries")
-    .insert({ entry_date: today, prompt: promptFor(today), chapter_id: await currentChapterId() })
+    .insert({ entry_date: today, prompt: promptFor(today), chapter_id: chapterId })
     .select("id")
     .single()
   if (error || !data) throw new Error("Could not create today's entry")
@@ -147,12 +150,11 @@ export async function deleteEntry(id: string) {
 /** Photos are uploaded straight to private storage by the browser; this saves the row. */
 export async function addMoment(input: { caption: string; moment_date: string; photo_paths: string[] }) {
   const supabase = await createClient()
-  const {
-    data: { user },
-  } = await supabase.auth.getUser()
-  if (!user) return { ok: false as const }
+  const { data: auth } = await supabase.auth.getClaims()
+  const userId = auth?.claims?.sub
+  if (!userId) return { ok: false as const }
   const caption = input.caption.trim() || null
-  const paths = input.photo_paths.filter((p) => p.startsWith(`${user.id}/`)).slice(0, 12)
+  const paths = input.photo_paths.filter((p) => p.startsWith(`${userId}/`)).slice(0, 12)
   if (!caption && paths.length === 0) return { ok: false as const }
   const day = DAY.test(input.moment_date) ? input.moment_date : isoDay()
   const row: Record<string, unknown> = { caption, moment_date: day, photo_paths: paths, chapter_id: await currentChapterId() }

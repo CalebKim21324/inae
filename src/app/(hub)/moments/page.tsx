@@ -14,8 +14,8 @@ export const dynamic = "force-dynamic"
 export default async function MomentsPage({ searchParams }: { searchParams: Promise<{ m?: string }> }) {
   const { m } = await searchParams
   const supabase = await createClient()
-  const [{ data: userData }, { data }] = await Promise.all([
-    supabase.auth.getUser(),
+  const [{ data: auth }, { data }] = await Promise.all([
+    supabase.auth.getClaims(),
     supabase.from("moments").select("*").order("moment_date", { ascending: false }).order("created_at", { ascending: false }),
   ])
   const moments = await withPhotoUrls(supabase, (data ?? []) as Moment[])
@@ -29,7 +29,7 @@ export default async function MomentsPage({ searchParams }: { searchParams: Prom
       </Item>
 
       <Item className="mt-8">
-        <Composer userId={userData.user?.id ?? ""} today={isoDay()} />
+        <Composer userId={auth?.claims?.sub ?? ""} today={isoDay()} />
       </Item>
 
       <Item className="mt-10">
