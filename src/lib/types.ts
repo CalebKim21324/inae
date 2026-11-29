@@ -1,4 +1,6 @@
-// Row shapes for the tables in supabase/migrations/0001_init.sql.
+// Row shapes for the tables in supabase/migrations/.
+
+import type { MomentArt } from "@/lib/art"
 
 export interface Chapter {
   id: string
@@ -40,3 +42,26 @@ export interface Verse {
 
 /** Mood scale used by the journal (1–5), gentle words rather than scores. */
 export const MOODS = ["Heavy", "Low", "Okay", "Good", "Full"] as const
+
+/** A soft color for each mood, used as a small dot. */
+export const MOOD_COLORS = ["#7d8aa6", "#a395b0", "#c4a77d", "#7fa58a", "#d17d8f"] as const
+
+export interface Moment {
+  id: string
+  chapter_id: string | null
+  moment_date: string
+  caption: string | null
+  photo_paths: string[]
+  art?: unknown // MomentArt JSON (0002_moment_art.sql); may be absent
+  created_at: string
+}
+
+/** A moment with short-lived signed URLs for its private photos. */
+export interface MomentView {
+  id: string
+  moment_date: string
+  caption: string | null
+  photos: { path: string; url: string }[]
+  /** A drawn scene when there are no photos (saved, or picked on the fly). */
+  art: MomentArt | null
+}

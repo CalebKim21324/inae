@@ -4,7 +4,8 @@ import { revalidatePath } from "next/cache"
 import { redirect } from "next/navigation"
 
 import { createClient } from "@/lib/supabase/server"
-import { isoDay, promptFor } from "@/lib/dates"
+import { isoDay, promptFor, shiftDay } from "@/lib/dates"
+import { drawArt } from "@/lib/art-ai"
 import type { ThoughtStatus } from "@/lib/types"
 
 /* ── Session ─────────────────────────────────────────────────────────────── */
@@ -23,6 +24,42 @@ export async function createChapter(formData: FormData) {
   if (!title) return
   const supabase = await createClient()
   await supabase.from("chapters").insert({ title, starts_on: startsOn })
+  revalidatePath("/", "layout")
+}
+
+const DAY = /^\d{4}-\d{2}-\d{2}$/
+
+/** Begin a new season: closes the one you're in (the day before) and opens the next. */
+export async function beginChapter(formData: FormData) {
+  const title = String(formData.get("title") ?? "").trim()
+  const subtitle = String(formData.get("subtitle") ?? "").trim() || null
+  const startsOn = String(formData.get("starts_on") ?? "")
+  if (!title || !DAY.test(startsOn)) return { ok: false as const }
+  const supabase = await createClient()
+  await supabase.from("chapters").update({ ends_on: shiftDay(startsOn, { days: -1 }) }).is("ends_on", null).lt("starts_on", startsOn)
+  const { error } = await supabase.from("chapters").insert({ title, subtitle, starts_on: startsOn })
+  revalidatePath("/", "layout")
+  return { ok: !error }
+}
+
+export async function updateChapter(
+  id: string,
+  patch: { title: string; subtitle: string | null; starts_on: string; ends_on: string | null },
+) {
+  const title = patch.title.trim()
+  if (!title || !DAY.test(patch.starts_on) || (patch.ends_on && !DAY.test(patch.ends_on))) return { ok: false as const }
+  const supabase = await createClient()
+  const { error } = await supabase
+    .from("chapters")
+    .update({ title, subtitle: patch.subtitle?.trim() || null, starts_on: patch.starts_on, ends_on: patch.ends_on || null })
+    .eq("id", id)
+  revalidatePath("/", "layout")
+  return { ok: !error }
+}
+
+export async function deleteChapter(id: string) {
+  const supabase = await createClient()
+  await supabase.from("chapters").delete().eq("id", id)
   revalidatePath("/", "layout")
 }
 
@@ -103,4 +140,59 @@ export async function deleteEntry(id: string) {
   revalidatePath("/journal")
   revalidatePath("/")
   redirect("/journal")
+}
+
+/* ── Moments ─────────────────────────────────────────────────────────────── */
+
+/** Photos are uploaded straight to private storage by the browser; this saves the row. */
+export async function addMoment(input: { caption: string; moment_date: string; photo_paths: string[] }) {
+  const supabase = await createClient()
+  const {
+    data: { user },
+  } = await supabase.auth.getUser()
+  if (!user) return { ok: false as const }
+  const caption = input.caption.trim() || null
+  const paths = input.photo_paths.filter((p) => p.startsWith(`${user.id}/`)).slice(0, 12)
+  if (!caption && paths.length === 0) return { ok: false as const }
+  const day = DAY.test(input.moment_date) ? input.moment_date : isoDay()
+  const row: Record<string, unknown> = { caption, moment_date: day, photo_paths: paths, chapter_id: await currentChapterId() }
+  // No photos: draw a little scene from the caption (Claude if configured, else the built-in picker).
+  const art = paths.length ? null : await drawArt(caption, day)
+  let { error } = await supabase.from("moments").insert(art ? { ...row, art } : row)
+  if (error && art) ({ error } = await supabase.from("moments").insert(row)) // art column not added yet: scene is picked on the fly instead
+  revalidatePath("/moments")
+  revalidatePath("/timeline")
+  revalidatePath("/")
+  return { ok: !error }
+}
+
+export async function updateMomentCaption(id: string, caption: string) {
+  const supabase = await createClient()
+  await supabase.from("moments").update({ caption: caption.trim() || null }).eq("id", id)
+  revalidatePath("/moments")
+  revalidatePath("/timeline")
+  revalidatePath("/")
+}
+
+export async function deleteMoment(id: string) {
+  const supabase = await createClient()
+  const { data } = await supabase.from("moments").select("photo_paths").eq("id", id).maybeSingle()
+  if (data?.photo_paths?.length) await supabase.storage.from("moments").remove(data.photo_paths)
+  await supabase.from("moments").delete().eq("id", id)
+  revalidatePath("/moments")
+  revalidatePath("/timeline")
+  revalidatePath("/")
+}
+
+/** "Draw it again": a fresh scene for a moment without photos. */
+export async function redrawMoment(id: string, attempt: number) {
+  const supabase = await createClient()
+  const { data } = await supabase.from("moments").select("caption, moment_date").eq("id", id).maybeSingle()
+  if (!data) return { ok: false as const }
+  const art = await drawArt(data.caption, data.moment_date, Math.max(1, attempt))
+  const { error } = await supabase.from("moments").update({ art }).eq("id", id)
+  revalidatePath("/moments")
+  revalidatePath("/timeline")
+  revalidatePath("/")
+  return { ok: true as const, art, saved: !error }
 }

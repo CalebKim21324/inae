@@ -8,9 +8,13 @@ A quiet, private place to keep your days.
 
 - **Today** · the date, your current chapter of life, a gentle journal prompt, your Google Calendar, what's on your mind, and *On this day*: what you wrote a month and a year ago.
 - **Journal** · distraction-free writing with autosave, an optional mood, grouped by month.
+- **Moments** · a photo (or a few) and a line. Resized in the browser, stored in a private bucket, opened in a swipeable lightbox.
+- **Timeline** · chapters (named seasons of life), journal pages and moments on one scrolling line.
 - **Thoughts** · two-second capture from anywhere (Ctrl/⌘K, or + on phone). Keep what matters; let the rest go.
 
-Coming next: Moments (photos with a line), Chapters and a Timeline, Values & Goals, and Faith.
+Light, dark or system theme, with gentle motion throughout (and none if your device asks for reduced motion).
+
+Coming next: Values & Goals, Faith, and a month in review.
 
 ## Privacy
 
@@ -18,7 +22,7 @@ Single-user by design. Sign-in is Google-only, limited to an allowlist of emails
 
 ## Stack
 
-Next.js 15 (App Router) · React 19 · TypeScript · Tailwind CSS 4 · Supabase (Auth, Postgres, Storage) · node-ical
+Next.js 15 (App Router) · React 19 · TypeScript · Tailwind CSS 4 · Motion · Supabase (Auth, Postgres, Storage) · node-ical
 
 ## Run locally
 
