@@ -1,61 +1,13 @@
-import { calendarConfigured, formatDay, formatTime, getEvents, type CalendarEvent } from "@/lib/calendar"
-import { minutesOfDay, shiftDay, zonedStart } from "@/lib/dates"
-
-const ARC_START = 6 * 60 // 6 AM
-const ARC_END = 24 * 60 // midnight
-
-/** Point on the day's arc for a time (minutes since midnight). */
-function arcPoint(min: number) {
-  const t = Math.min(1, Math.max(0, (min - ARC_START) / (ARC_END - ARC_START)))
-  const a = Math.PI * (1 - t)
-  return { x: 150 + 128 * Math.cos(a), y: 136 - 112 * Math.sin(a) }
-}
-
-/** The day as a sun's path: where you are now, and where your events sit. */
-function DayArc({ events }: { events: CalendarEvent[] }) {
-  const now = minutesOfDay(new Date())
-  const sun = arcPoint(now)
-  const night = now >= 19 * 60 || now < ARC_START
-  const done = `M ${arcPoint(ARC_START).x} ${arcPoint(ARC_START).y} A 128 112 0 0 1 ${sun.x} ${sun.y}`
-
-  return (
-    <svg viewBox="0 0 300 150" className="mt-2 w-full" role="img" aria-label="Your day so far">
-      <defs>
-        <radialGradient id="sun-glow">
-          <stop offset="0%" stopColor={night ? "#9fa8d6" : "var(--rose)"} stopOpacity="0.55" />
-          <stop offset="100%" stopColor={night ? "#9fa8d6" : "var(--rose)"} stopOpacity="0" />
-        </radialGradient>
-      </defs>
-      <path d="M 22 136 A 128 112 0 0 1 278 136" fill="none" stroke="var(--line)" strokeWidth="2" strokeDasharray="2 5" strokeLinecap="round" />
-      <path d={done} fill="none" stroke="var(--rose)" strokeOpacity="0.45" strokeWidth="2" strokeLinecap="round" />
-      <line x1="10" y1="136" x2="290" y2="136" stroke="var(--line)" strokeWidth="1" />
-
-      {events
-        .filter((e) => !e.allDay)
-        .map((e) => {
-          const p = arcPoint(minutesOfDay(new Date(e.start)))
-          const past = new Date(e.end).getTime() < Date.now()
-          return <circle key={e.id} cx={p.x} cy={p.y} r="4" fill={past ? "var(--muted)" : "var(--sage)"} stroke="var(--surface)" strokeWidth="2" />
-        })}
-
-      <circle cx={sun.x} cy={sun.y} r="20" fill="url(#sun-glow)">
-        <animate attributeName="r" values="17;22;17" dur="4s" repeatCount="indefinite" />
-      </circle>
-      <circle cx={sun.x} cy={sun.y} r="6.5" fill={night ? "#9fa8d6" : "var(--rose)"} stroke="var(--surface)" strokeWidth="2" />
-
-      <text x="22" y="148" textAnchor="middle" className="fill-[var(--muted)] text-[9px]">6a</text>
-      <text x="150" y="148" textAnchor="middle" className="fill-[var(--muted)] text-[9px]">3p</text>
-      <text x="278" y="148" textAnchor="middle" className="fill-[var(--muted)] text-[9px]">12a</text>
-    </svg>
-  )
-}
+import { calendarConfigured, formatDay, formatTime, getEvents } from "@/lib/calendar"
+import { shiftDay, TIME_ZONE, zonedStart } from "@/lib/dates"
+import DayArc from "@/components/home/day-arc"
 
 /** Today's events + the next few days. Streams in on its own so it never holds up the page. */
 export default async function CalendarBody({ today }: { today: string }) {
   if (!calendarConfigured)
     return (
       <>
-        <DayArc events={[]} />
+        <DayArc events={[]} timeZone={TIME_ZONE} initialNow={new Date().toISOString()} />
         <p className="mt-4 text-sm text-muted">Connect your Google Calendar to see your day here.</p>
       </>
     )
@@ -69,7 +21,7 @@ export default async function CalendarBody({ today }: { today: string }) {
 
   return (
     <div className="rise">
-      <DayArc events={todaysEvents} />
+      <DayArc events={todaysEvents} timeZone={TIME_ZONE} initialNow={now} />
       {todaysEvents.length === 0 ? (
         <p className="mt-4 font-serif text-lg text-ink-soft">Nothing scheduled. An open day.</p>
       ) : (

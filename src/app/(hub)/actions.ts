@@ -266,3 +266,112 @@ export async function deleteGoal(id: string) {
   await supabase.from("goals").delete().eq("id", id)
   touchValues()
 }
+
+/* ── Faith ───────────────────────────────────────────────────────────────── */
+
+const touchFaith = () => {
+  revalidatePath("/faith")
+  revalidatePath("/")
+}
+
+export async function addVerse(input: { reference: string; text: string; note: string }) {
+  const reference = input.reference.trim()
+  if (!reference) return { ok: false as const }
+  const supabase = await createClient()
+  const { data, error } = await supabase
+    .from("verses")
+    .insert({ reference, text: input.text.trim() || null, note: input.note.trim() || null, saved_on: isoDay() })
+    .select("*")
+    .single()
+  touchFaith()
+  return error ? { ok: false as const } : { ok: true as const, verse: data }
+}
+
+export async function deleteVerse(id: string) {
+  const supabase = await createClient()
+  await supabase.from("verses").delete().eq("id", id)
+  touchFaith()
+}
+
+export async function addPrayer(body: string) {
+  const text = body.trim()
+  if (!text) return { ok: false as const }
+  const supabase = await createClient()
+  const { data, error } = await supabase.from("prayers").insert({ body: text, prayed_on: isoDay() }).select("*").single()
+  touchFaith()
+  return error ? { ok: false as const } : { ok: true as const, prayer: data }
+}
+
+/** Mark a prayer answered (with an optional note on how), or pass null to hold it open again. */
+export async function answerPrayer(id: string, note: string | null) {
+  const supabase = await createClient()
+  await supabase
+    .from("prayers")
+    .update(note === null ? { answered_on: null, answer_note: null } : { answered_on: isoDay(), answer_note: note.trim() || null })
+    .eq("id", id)
+  touchFaith()
+}
+
+export async function deletePrayer(id: string) {
+  const supabase = await createClient()
+  await supabase.from("prayers").delete().eq("id", id)
+  touchFaith()
+}
+
+export async function logReading(passage: string, note = "") {
+  const text = passage.trim()
+  if (!text) return { ok: false as const }
+  const supabase = await createClient()
+  const { data, error } = await supabase
+    .from("readings")
+    .insert({ passage: text, note: note.trim() || null, read_on: isoDay() })
+    .select("*")
+    .single()
+  touchFaith()
+  return error ? { ok: false as const } : { ok: true as const, reading: data }
+}
+
+export async function deleteReading(id: string) {
+  const supabase = await createClient()
+  await supabase.from("readings").delete().eq("id", id)
+  touchFaith()
+}
+
+/* ── Evening ─────────────────────────────────────────────────────────────── */
+
+/**
+ * The evening reflection: a few lines appended to today's page (created if needed),
+ * so the day's keepsakes live with the journal, not in a separate place.
+ */
+export async function saveReflection(input: { keep: string; letGo: string; thanks: string }) {
+  const lines = [
+    input.keep.trim() && `Worth keeping: ${input.keep.trim()}`,
+    input.letGo.trim() && `Letting go: ${input.letGo.trim()}`,
+    input.thanks.trim() && `Thankful for: ${input.thanks.trim()}`,
+  ].filter(Boolean) as string[]
+  if (lines.length === 0) return { ok: false as const }
+
+  const supabase = await createClient()
+  const today = isoDay()
+  const [{ data: existing }, chapterId] = await Promise.all([
+    supabase.from("entries").select("id, body").eq("entry_date", today).order("created_at").limit(1),
+    currentChapterId(),
+  ])
+  const block = `Evening\n${lines.join("\n")}`
+  const entry = existing?.[0]
+  const { data, error } = entry
+    ? await supabase
+        .from("entries")
+        .update({ body: entry.body.trim() ? `${entry.body.trimEnd()}\n\n${block}` : block })
+        .eq("id", entry.id)
+        .select("id")
+        .single()
+    : await supabase
+        .from("entries")
+        .insert({ entry_date: today, body: block, prompt: promptFor(today), chapter_id: chapterId })
+        .select("id")
+        .single()
+  revalidatePath("/")
+  revalidatePath("/journal")
+  return error || !data ? { ok: false as const } : { ok: true as const, id: data.id as string }
+}

@@ -94,3 +94,16 @@ export function dayLine(d: Date = new Date()) {
 
 /** Morning (before noon): lead with intention. Later: lead with reflection. */
 export const isMorning = (d: Date = new Date()) => minutesOfDay(d) < 12 * 60
+
+/** The light of the day: dawn, day, golden hour, night. Drives the sky and the home layout. */
+export type Phase = "dawn" | "day" | "golden" | "night"
+
+export function phaseAt(minutes: number): Phase {
+  const h = minutes / 60
+  if (h >= 5 && h < 10) return "dawn"
+  if (h >= 10 && h < 17) return "day"
+  if (h >= 17 && h < 20) return "golden"
+  return "night"
+}
+
+export const phaseNow = (d: Date = new Date()) => phaseAt(minutesOfDay(d))

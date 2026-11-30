@@ -87,3 +87,20 @@ export interface Goal {
   due_on: string | null
   created_at: string
 }
+
+export interface Prayer {
+  id: string
+  body: string
+  prayed_on: string
+  answered_on: string | null
+  answer_note: string | null
+  created_at: string
+}
+
+export interface Reading {
+  id: string
+  passage: string
+  read_on: string
+  note: string | null
+  created_at: string
+}

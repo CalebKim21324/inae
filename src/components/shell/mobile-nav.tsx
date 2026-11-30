@@ -3,7 +3,7 @@
 import Link from "next/link"
 import { usePathname } from "next/navigation"
 import { motion } from "motion/react"
-import { Compass, Feather, Plus } from "lucide-react"
+import { Compass, Feather, HandHeart, Plus } from "lucide-react"
 
 import { SPRING } from "@/components/motion"
 import { NAV, isActive } from "@/components/shell/nav"
@@ -13,7 +13,8 @@ import ThemeToggle from "@/components/shell/theme-toggle"
 /** Phone: a slim top bar (thoughts + theme) and bottom tabs with capture in the middle. */
 export default function MobileNav() {
   const pathname = usePathname()
-  const tabs = NAV.filter((n) => n.href !== "/thoughts" && n.href !== "/values")
+  const top = ["/thoughts", "/values", "/faith"]
+  const tabs = NAV.filter((n) => !top.includes(n.href))
   const left = tabs.slice(0, 2)
   const right = tabs.slice(2)
 
@@ -36,10 +37,11 @@ export default function MobileNav() {
         <Link href="/" className="font-serif text-2xl text-ink">
           Inae
         </Link>
-        <div className="flex items-center gap-2">
+        <div className="flex items-center gap-1.5">
           {[
             { href: "/thoughts", label: "Thoughts", Icon: Feather },
             { href: "/values", label: "Values", Icon: Compass },
+            { href: "/faith", label: "Faith", Icon: HandHeart },
           ].map(({ href, label, Icon }) => (
             <Link
               key={href}

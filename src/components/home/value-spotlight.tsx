@@ -18,7 +18,7 @@ const HORIZON_LABEL: Record<string, string> = { week: "this week", month: "this 
  * Today's value, why it matters, and the intentions growing from it.
  * Tap another value to bring it forward; check an intention off right here.
  */
-export default function ValueSpotlight({ values, goals, start }: { values: V[]; goals: G[]; start: number }) {
+export default function ValueSpotlight({ values, goals, start, label = "Living by today" }: { values: V[]; goals: G[]; start: number; label?: string }) {
   const [index, setIndex] = useState(values.length ? start % values.length : 0)
   const [grown, setGrown] = useState<Set<string>>(new Set())
 
@@ -57,7 +57,7 @@ export default function ValueSpotlight({ values, goals, start }: { values: V[]; 
 
       <div className="relative flex items-center justify-between gap-3">
         <p className="label flex items-center gap-2">
-          <Compass className="h-3.5 w-3.5" style={{ color: tint }} /> Living by today
+          <Compass className="h-3.5 w-3.5" style={{ color: tint }} /> {label}
         </p>
         <Link href="/values" className="text-xs text-muted transition-colors hover:text-rose">
           All values →

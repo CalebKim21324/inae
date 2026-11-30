@@ -2,10 +2,11 @@
 
 import { Suspense } from "react"
 import Link from "next/link"
-import { ArrowRight, CalendarDays, Feather, ImagePlus, Images, Waypoints } from "lucide-react"
+import { ArrowRight, CalendarDays, Feather, ImagePlus, Images, MoonStar, Sun, Sunrise, Sunset, Waypoints } from "lucide-react"
 
 import { createClient } from "@/lib/supabase/server"
-import { dayLine, daysBetween, greeting, isMorning, isoDay, longDate, promptFor, shiftDay, shortDate } from "@/lib/dates"
+import { dayLine, daysBetween, greeting, isoDay, longDate, phaseNow, promptFor, shiftDay, shortDate, TIME_ZONE } from "@/lib/dates"
+import { verseOfDay } from "@/lib/faith"
 import { withPhotoUrls } from "@/lib/moments"
 import type { Chapter, Moment } from "@/lib/types"
 import InlineCapture from "@/components/inline-capture"
@@ -13,6 +14,9 @@ import PendingButton from "@/components/pending-button"
 import MomentArtView from "@/components/moment-art"
 import ValueSpotlight from "@/components/home/value-spotlight"
 import WeekRibbon from "@/components/home/week-ribbon"
+import EveningReflection from "@/components/home/evening-reflection"
+import FaithCard from "@/components/home/faith-card"
+import LiveClock from "@/components/home/live-clock"
 import { Card, Item, Stagger, Words } from "@/components/motion"
 import CalendarBody, { CalendarSkeleton } from "./calendar-card"
 import { createChapter, openToday } from "./actions"
@@ -38,7 +42,11 @@ const Section = ({ children }: { children: React.ReactNode }) => (
 export default async function Today() {
   const supabase = await createClient()
   const today = isoDay()
-  const morning = isMorning()
+  // The page follows the day: dawn leads with the Word and your value, evening with reflection.
+  const phase = phaseNow()
+  const morning = phase === "dawn"
+  const evening = phase === "golden" || phase === "night"
+  const PhaseIcon = { dawn: Sunrise, day: Sun, golden: Sunset, night: MoonStar }[phase]
   const twoWeeksAgo = shiftDay(today, { days: -13 })
   const pastDays = [
     { day: shiftDay(today, { months: -1 }), label: "A month ago" },
@@ -48,7 +56,7 @@ export default async function Today() {
   const pastList = pastDays.map((p) => p.day)
 
   // Everything in one round trip to the database.
-  const [chapterRes, todayRes, thoughtsRes, pastRes, pastMomentsRes, momentsRes, verseRes, valuesRes, goalsRes, ribbonEntriesRes, ribbonMomentsRes] =
+  const [chapterRes, todayRes, thoughtsRes, pastRes, pastMomentsRes, momentsRes, versesRes, valuesRes, goalsRes, ribbonEntriesRes, ribbonMomentsRes, prayersRes, readingRes] =
     await Promise.all([
       supabase.from("chapters").select("*").is("ends_on", null).order("starts_on", { ascending: false }).limit(1),
       supabase.from("entries").select("id, title, body").eq("entry_date", today).order("created_at").limit(1),
@@ -56,11 +64,13 @@ export default async function Today() {
       supabase.from("entries").select("id, title, body, entry_date").in("entry_date", pastList),
       supabase.from("moments").select("*").in("moment_date", pastList),
       supabase.from("moments").select("*").order("moment_date", { ascending: false }).order("created_at", { ascending: false }).limit(4),
-      supabase.from("verses").select("reference, text").order("saved_on", { ascending: false }).limit(1),
+      supabase.from("verses").select("id, reference, text"),
       supabase.from("core_values").select("id, name, why").order("position"),
       supabase.from("goals").select("id, title, value_id, horizon").eq("status", "open"),
       supabase.from("entries").select("id, entry_date, mood, title, body").gte("entry_date", twoWeeksAgo),
       supabase.from("moments").select("id, moment_date").gte("moment_date", twoWeeksAgo),
+      supabase.from("prayers").select("id, body").is("answered_on", null).order("prayed_on", { ascending: false }),
+      supabase.from("readings").select("passage").eq("read_on", today).order("created_at", { ascending: false }).limit(1),
     ])
 
   const chapter = (chapterRes.data?.[0] as Chapter | undefined) ?? null
@@ -71,10 +81,9 @@ export default async function Today() {
     withPhotoUrls(supabase, (momentsRes.data ?? []) as Moment[], true),
     withPhotoUrls(supabase, (pastMomentsRes.data ?? []) as Moment[], true),
   ])
-  const verse = verseRes.data?.[0] ?? {
-    reference: "Hosea 6:6 · ESV",
-    text: "For I desire steadfast love and not sacrifice, the knowledge of God rather than burnt offerings.",
-  }
+  const verse = verseOfDay(versesRes.data ?? [], today)
+  const prayers = prayersRes.data ?? []
+  const reflected = /(^|\n)Evening\n/.test(todayEntry?.body ?? "")
   const values = valuesRes.data ?? []
   const goals = (goalsRes.data ?? []).sort((a, b) => HORIZON_ORDER.indexOf(a.horizon) - HORIZON_ORDER.indexOf(b.horizon))
   const ribbonEntries = (ribbonEntriesRes.data ?? []).filter((e) => e.title || e.body?.trim())
@@ -107,9 +116,15 @@ export default async function Today() {
     </Card>
   )
 
+  const reflectionCard = (
+    <Card key="evening" lift={false} className="lg:col-span-7">
+      <EveningReflection reflected={reflected} entryId={todayEntry?.id ?? null} />
+    </Card>
+  )
+
   const valueCard = (
     <Card key="value" lift={false} className="lg:col-span-7">
-      <ValueSpotlight values={values} goals={goals} start={daysBetween("2026-01-01", today)} />
+      <ValueSpotlight values={values} goals={goals} start={daysBetween("2026-01-01", today)} label={evening ? "Lived by today" : "Living by today"} />
     </Card>
   )
 
@@ -118,43 +133,54 @@ export default async function Today() {
       {/* ── Hero ─────────────────────────────────────────────────────────── */}
       <Item className="flex flex-col gap-6 pb-2 lg:col-span-12 lg:flex-row lg:items-end lg:justify-between">
         <div>
-          <p className="label">{longDate(today)}</p>
+          <p className="label flex items-center gap-2">
+            <PhaseIcon className="h-3.5 w-3.5 text-rose" /> {longDate(today)}
+          </p>
           <h1 className="mt-3 font-serif text-4xl text-ink md:text-6xl">
             <Words text={`${greeting()}.`} />
           </h1>
           <p className="mt-3 text-ink-soft">{dayLine()}</p>
+          {morning && (
+            <figure className="mt-6 max-w-2xl border-l-2 border-rose/40 pl-4">
+              <blockquote className="font-serif text-lg leading-relaxed text-ink-soft">{verse.text}</blockquote>
+              <figcaption className="label mt-2">{verse.reference}</figcaption>
+            </figure>
+          )}
         </div>
 
-        {chapter ? (
-          <Link href="/timeline" className="group flex items-center gap-4 rounded-2xl border border-line bg-surface/70 px-5 py-4 shadow-soft backdrop-blur transition-colors hover:border-rose/40 lg:max-w-sm">
-            <span className="flex h-12 w-12 shrink-0 flex-col items-center justify-center rounded-full bg-rose-soft text-rose">
-              <span className="font-serif text-lg leading-none">{chapterDay}</span>
-              <span className="mt-0.5 text-[8px] uppercase tracking-wider">day</span>
-            </span>
-            <span className="min-w-0">
-              <span className="label block">The chapter you&apos;re in</span>
-              <span className="mt-1 block truncate font-serif text-lg text-ink">{chapter.title}</span>
-              <span className="block text-xs text-muted">since {shortDate(chapter.starts_on)}</span>
-            </span>
-            <ArrowRight className="h-4 w-4 shrink-0 text-muted transition-transform group-hover:translate-x-1 group-hover:text-rose" />
-          </Link>
-        ) : (
-          <form action={createChapter} className="flex w-full flex-wrap items-center gap-2 rounded-2xl border border-dashed border-rose/40 bg-rose-soft/30 p-4 text-sm lg:max-w-md">
-            <span className="w-full text-xs text-muted">Name the season you&apos;re in</span>
-            <input
-              name="title"
-              required
-              placeholder="Senior Year · Fall 2026"
-              className="min-w-0 flex-1 rounded-lg border border-line bg-surface px-3 py-1.5 text-ink outline-none placeholder:text-muted focus:border-rose"
-            />
-            <input type="hidden" name="starts_on" value={today} />
-            <button className="press rounded-lg bg-ink px-3 py-1.5 text-paper">Begin</button>
-          </form>
-        )}
+        <div className="flex flex-col gap-4 lg:items-end">
+          <LiveClock timeZone={TIME_ZONE} initial={new Intl.DateTimeFormat("en-US", { hour: "numeric", minute: "2-digit", hour12: true, timeZone: TIME_ZONE }).format(new Date())} />
+          {chapter ? (
+            <Link href="/timeline" className="group flex items-center gap-4 rounded-2xl border border-line bg-surface/70 px-5 py-4 shadow-soft backdrop-blur transition-colors hover:border-rose/40 lg:max-w-sm">
+              <span className="flex h-12 w-12 shrink-0 flex-col items-center justify-center rounded-full bg-rose-soft text-rose">
+                <span className="font-serif text-lg leading-none">{chapterDay}</span>
+                <span className="mt-0.5 text-[8px] uppercase tracking-wider">day</span>
+              </span>
+              <span className="min-w-0">
+                <span className="label block">The chapter you&apos;re in</span>
+                <span className="mt-1 block truncate font-serif text-lg text-ink">{chapter.title}</span>
+                <span className="block text-xs text-muted">since {shortDate(chapter.starts_on)}</span>
+              </span>
+              <ArrowRight className="h-4 w-4 shrink-0 text-muted transition-transform group-hover:translate-x-1 group-hover:text-rose" />
+            </Link>
+          ) : (
+            <form action={createChapter} className="flex w-full flex-wrap items-center gap-2 rounded-2xl border border-dashed border-rose/40 bg-rose-soft/30 p-4 text-sm lg:max-w-md">
+              <span className="w-full text-xs text-muted">Name the season you&apos;re in</span>
+              <input
+                name="title"
+                required
+                placeholder="Senior Year · Fall 2026"
+                className="min-w-0 flex-1 rounded-lg border border-line bg-surface px-3 py-1.5 text-ink outline-none placeholder:text-muted focus:border-rose"
+              />
+              <input type="hidden" name="starts_on" value={today} />
+              <button className="press rounded-lg bg-ink px-3 py-1.5 text-paper">Begin</button>
+            </form>
+          )}
+        </div>
       </Item>
 
-      {/* ── The day: mornings lead with your value, later hours with your page ── */}
-      {morning ? valueCard : journalCard}
+      {/* ── The day: mornings lead with your value, daytime with your page, evenings with reflection ── */}
+      {evening ? reflectionCard : morning ? valueCard : journalCard}
 
       <Card className="lg:col-span-5 lg:row-span-2">
         <div className="p-6">
@@ -279,12 +305,14 @@ export default async function Today() {
         </div>
       </Card>
 
-      <Card lift={false} className="flex items-center lg:col-span-5">
-        <figure className="relative w-full p-7">
-          <span aria-hidden className="absolute left-5 top-2 font-serif text-7xl leading-none text-rose/20">&ldquo;</span>
-          <blockquote className="relative font-serif text-xl leading-relaxed text-ink-soft">{verse.text}</blockquote>
-          <figcaption className="label mt-4">{verse.reference}</figcaption>
-        </figure>
+      <Card lift={false} className="lg:col-span-5">
+        <FaithCard
+          verse={verse}
+          showVerse={!morning}
+          prayers={prayers.slice(0, 2)}
+          openPrayers={prayers.length}
+          readToday={readingRes.data?.[0]?.passage ?? null}
+        />
       </Card>
     </Stagger>
   )

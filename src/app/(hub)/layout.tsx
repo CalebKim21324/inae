@@ -1,11 +1,14 @@
 import Sidebar from "@/components/shell/sidebar"
 import MobileNav from "@/components/shell/mobile-nav"
 import QuickCapture from "@/components/shell/quick-capture"
+import PhaseSky from "@/components/phase-sky"
+import { phaseNow } from "@/lib/dates"
 
 /** Signed-in app shell: sidebar on desktop, top bar + bottom tabs on phone. */
 export default function HubLayout({ children }: { children: React.ReactNode }) {
   return (
     <div className="md:flex">
+      <PhaseSky initial={phaseNow()} />
       <Sidebar />
       <div className="min-w-0 flex-1">
         <MobileNav />
