@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 96 96">
+  <style>
+    .bg { fill: #f7f3ec; } .o { stroke: #b0526a; } .k { stroke: #221c18; }
+    @media (prefers-color-scheme: dark) { .bg { fill: #121010; } .o { stroke: #e8929f; } .k { stroke: #f2ece6; } }
+  </style>
+  <rect class="bg" width="96" height="96" rx="22" />
+  <g transform="translate(4 24)" fill="none" stroke-width="7" stroke-linecap="round" stroke-linejoin="round">
+    <circle class="o" cx="17" cy="19" r="10" />
+    <line class="k" x1="45" y1="13" x2="45" y2="37" />
+    <path class="k" d="M64 13 V37 H86" />
+  </g>
+</svg>

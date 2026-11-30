@@ -3,6 +3,7 @@
 import { Suspense, useActionState, useState } from "react"
 import { useSearchParams } from "next/navigation"
 
+import Logo from "@/components/logo"
 import { createClient } from "@/lib/supabase/client"
 import { signIn, signUp, type AuthState } from "./actions"
 
@@ -45,6 +46,7 @@ function LoginForm() {
 
   return (
     <div className="rise w-full max-w-sm">
+      <Logo size={30} className="mb-5" />
       <p className="font-serif text-5xl text-ink">Inae</p>
       <p className="mt-1 text-sm text-muted">인애 · a quiet place to keep your days</p>
 

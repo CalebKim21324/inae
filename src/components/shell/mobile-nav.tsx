@@ -5,6 +5,7 @@ import { usePathname } from "next/navigation"
 import { motion } from "motion/react"
 import { Compass, Feather, HandHeart, Plus } from "lucide-react"
 
+import Logo from "@/components/logo"
 import { SPRING } from "@/components/motion"
 import { NAV, isActive } from "@/components/shell/nav"
 import { openCapture } from "@/components/shell/quick-capture"
@@ -34,7 +35,8 @@ export default function MobileNav() {
   return (
     <>
       <header className="sticky top-0 z-30 flex items-center justify-between border-b border-line/70 bg-paper/85 px-5 py-2.5 backdrop-blur-md md:hidden">
-        <Link href="/" className="font-serif text-2xl text-ink">
+        <Link href="/" className="group flex items-center gap-2 font-serif text-2xl text-ink">
+          <Logo size={16} />
           Inae
         </Link>
         <div className="flex items-center gap-1.5">

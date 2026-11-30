@@ -10,15 +10,17 @@ import { SPRING } from "@/components/motion"
 import { NAV, isActive } from "@/components/shell/nav"
 import { openCapture } from "@/components/shell/quick-capture"
 import ThemeToggle from "@/components/shell/theme-toggle"
+import Logo from "@/components/logo"
 
 /** Desktop sidebar: wordmark, capture, sections, theme, sign out. */
 export default function Sidebar() {
   const pathname = usePathname()
   return (
     <aside className="sticky top-0 hidden h-dvh w-64 shrink-0 flex-col border-r border-line/70 bg-paper/40 px-5 py-8 backdrop-blur-sm md:flex">
-      <Link href="/" className="group px-2">
+      <Link href="/" className="group flex items-center gap-2.5 px-2">
+        <Logo size={20} />
         <span className="font-serif text-3xl text-ink">Inae</span>
-        <span className="ml-2 text-xs text-muted transition-colors group-hover:text-rose">인애</span>
+        <span className="mt-1.5 text-xs text-muted transition-colors group-hover:text-rose">인애</span>
       </Link>
 
       <button
