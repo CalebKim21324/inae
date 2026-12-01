@@ -164,7 +164,7 @@ export default function Composer({ userId, today }: { userId: string; today: str
         onChange={(e) => setCaption(e.target.value)}
         onKeyDown={(e) => e.key === "Enter" && !e.nativeEvent.isComposing && !busy && void save()}
         placeholder={picks.length ? "A line to remember it by…" : "What happened? A line is enough…"}
-        className="mt-4 w-full bg-transparent font-serif text-xl text-ink outline-none placeholder:text-muted/60"
+        className="field-bare mt-3 bg-transparent font-serif text-xl text-ink outline-none placeholder:text-muted/60"
       />
 
       <AnimatePresence initial={false}>

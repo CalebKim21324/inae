@@ -74,7 +74,7 @@ export interface CoreValue {
   created_at: string
 }
 
-export type GoalHorizon = "week" | "month" | "season" | "year"
+export type GoalHorizon = "life" | "week" | "month" | "season" | "year"
 export type GoalStatus = "open" | "done" | "let_go"
 
 export interface Goal {
@@ -83,8 +83,9 @@ export interface Goal {
   title: string
   horizon: GoalHorizon
   status: GoalStatus
-  note: string | null
-  due_on: string | null
+  note: string | null // why it matters
+  next_step?: string | null // 0003_life_goals.sql
+  due_on: string | null // target date (long-term goals)
   created_at: string
 }
 

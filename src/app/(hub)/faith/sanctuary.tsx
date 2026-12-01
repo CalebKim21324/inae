@@ -2,11 +2,11 @@
 
 import { useEffect, useState, useTransition } from "react"
 import { AnimatePresence, LayoutGroup, motion } from "motion/react"
-import { BookOpenCheck, Check, ChevronRight, HandHeart, Plus, Sparkles, Trash2, Undo2, X } from "lucide-react"
+import { Check, ChevronRight, Compass, HandHeart, Plus, Sparkles, Trash2, Undo2, X } from "lucide-react"
 
-import { addPrayer, addVerse, answerPrayer, deletePrayer, deleteReading, deleteVerse, logReading } from "../actions"
-import { daysBetween, shiftDay, shortDate } from "@/lib/dates"
-import type { Prayer, Reading, Verse } from "@/lib/types"
+import { addPrayer, addVerse, answerPrayer, deletePrayer, deleteVerse } from "../actions"
+import { daysBetween, shortDate } from "@/lib/dates"
+import type { Prayer, Verse } from "@/lib/types"
 import { EASE, SPRING } from "@/components/motion"
 
 const field = "w-full rounded-lg border border-line bg-paper/60 px-3 py-2 text-sm text-ink outline-none placeholder:text-muted focus:border-rose/50"
@@ -18,15 +18,14 @@ const reveal = {
   transition: { duration: 0.3, ease: EASE },
 } as const
 
-export default function Sanctuary(props: { today: string; verses: Verse[]; todaysVerseId: string; prayers: Prayer[]; readings: Reading[] }) {
+export default function Sanctuary(props: { today: string; verses: Verse[]; todaysVerseId: string; prayers: Prayer[]; goals: { id: string; title: string }[] }) {
   return (
     <div className="grid gap-6 lg:grid-cols-12">
       <div className="lg:col-span-7">
         <Verses verses={props.verses} todaysVerseId={props.todaysVerseId} />
       </div>
       <div className="space-y-6 lg:col-span-5">
-        <Prayers prayers={props.prayers} today={props.today} />
-        <Readings readings={props.readings} today={props.today} />
+        <Prayers prayers={props.prayers} today={props.today} goals={props.goals} />
       </div>
     </div>
   )
@@ -70,7 +69,7 @@ function Verses({ verses: initial, todaysVerseId }: { verses: Verse[]; todaysVer
         {adding && (
           <motion.div key="add" {...reveal} className="overflow-hidden">
             <div className="card mt-4 space-y-2 p-4">
-              <input autoFocus value={reference} onChange={(e) => setReference(e.target.value)} placeholder="Reference: Psalm 23:1 · ESV, 시편 23:1…" className={field} />
+              <input autoFocus value={reference} onChange={(e) => setReference(e.target.value)} placeholder="Reference: Psalm 23:1 · NIV, 시편 23:1…" className={field} />
               <textarea value={text} onChange={(e) => setText(e.target.value)} rows={3} placeholder="The words themselves" className={`${field} resize-none font-serif text-base`} />
               <input value={note} onChange={(e) => setNote(e.target.value)} placeholder="What it meant to you (optional)" className={field} />
               <div className="flex justify-end gap-2 pt-1">
@@ -143,7 +142,7 @@ function Verses({ verses: initial, todaysVerseId }: { verses: Verse[]; todaysVer
 
 /* ── Prayers ─────────────────────────────────────────────────────────────── */
 
-function Prayers({ prayers: initial, today }: { prayers: Prayer[]; today: string }) {
+function Prayers({ prayers: initial, today, goals }: { prayers: Prayer[]; today: string; goals: { id: string; title: string }[] }) {
   const [prayers, setPrayers] = useState(initial)
   useEffect(() => setPrayers(initial), [initial])
   const [text, setText] = useState("")
@@ -192,6 +191,21 @@ function Prayers({ prayers: initial, today }: { prayers: Prayer[]; today: string
           Pray
         </button>
       </div>
+
+      {goals.length > 0 && (
+        <div className="mt-4 rounded-xl bg-rose-soft/40 px-3.5 py-3">
+          <p className="flex items-center gap-1.5 text-[11px] text-muted">
+            <Compass className="h-3 w-3" /> Your goals, carried in prayer
+          </p>
+          <ul className="mt-2 space-y-1.5">
+            {goals.map((g) => (
+              <li key={g.id} className="flex items-center gap-2 font-serif text-base text-ink">
+                <span className="breathe-slow h-1.5 w-1.5 shrink-0 rounded-full bg-rose/70" /> {g.title}
+              </li>
+            ))}
+          </ul>
+        </div>
+      )}
 
       <LayoutGroup>
         <ul className="relative mt-3 space-y-2">
@@ -294,89 +308,5 @@ function PrayerRow({ prayer, today, onAnswer, onRemove }: { prayer: Prayer; toda
         )}
       </AnimatePresence>
     </motion.li>
-  )
-}
-
-/* ── Reading ─────────────────────────────────────────────────────────────── */
-
-function Readings({ readings: initial, today }: { readings: Reading[]; today: string }) {
-  const [readings, setReadings] = useState(initial)
-  useEffect(() => setReadings(initial), [initial])
-  const [passage, setPassage] = useState("")
-  const [pending, start] = useTransition()
-  const days = Array.from({ length: 28 }, (_, i) => shiftDay(today, { days: i - 27 }))
-  const readDays = new Set(readings.map((r) => r.read_on))
-  const count = days.filter((d) => readDays.has(d)).length
-
-  const log = () =>
-    start(async () => {
-      const res = await logReading(passage)
-      if (res.ok) {
-        setReadings((cur) => [res.reading as Reading, ...cur])
-        setPassage("")
-      }
-    })
-
-  return (
-    <section className="card p-5">
-      <h2 className="label flex items-center gap-2 text-sage">
-        <BookOpenCheck className="h-3.5 w-3.5" /> Reading
-      </h2>
-      <div className="mt-4 flex items-center gap-2 rounded-xl border border-line bg-paper/60 px-3 transition-colors focus-within:border-sage/60 focus-within:bg-surface">
-        <input
-          value={passage}
-          onChange={(e) => setPassage(e.target.value)}
-          onKeyDown={(e) => enter(e, log)}
-          placeholder="What did you read today? John 15, 요한복음 15장…"
-          className="min-w-0 flex-1 bg-transparent py-2.5 text-sm text-ink outline-none placeholder:text-muted"
-        />
-        <button type="button" onClick={log} disabled={pending || !passage.trim()} className="press text-xs font-medium text-sage disabled:opacity-40">
-          Read
-        </button>
-      </div>
-
-      {/* the last four weeks, gently */}
-      <div className="mt-4">
-        <div className="grid grid-cols-14 gap-1">
-          {days.map((d, i) => (
-            <motion.span
-              key={d}
-              title={shortDate(d)}
-              initial={{ scale: 0 }}
-              animate={{ scale: 1 }}
-              transition={{ ...SPRING, delay: i * 0.012 }}
-              className={`aspect-square rounded-[4px] ${readDays.has(d) ? "bg-sage" : "bg-line/60"} ${d === today ? "ring-1 ring-sage ring-offset-1 ring-offset-surface" : ""}`}
-            />
-          ))}
-        </div>
-        <p className="mt-2 text-[11px] text-muted">
-          {count === 0 ? "The last four weeks. Any day is a good day to open it." : `${count} of the last 28 days in the Word.`}
-        </p>
-      </div>
-
-      {readings.length > 0 && (
-        <ul className="relative mt-4 space-y-1">
-          <AnimatePresence initial={false} mode="popLayout">
-            {readings.slice(0, 6).map((r) => (
-              <motion.li key={r.id} layout initial={{ opacity: 0, x: -8 }} animate={{ opacity: 1, x: 0 }} exit={{ opacity: 0 }} transition={SPRING} className="group flex items-center gap-3 py-1 text-sm">
-                <span className="w-14 shrink-0 text-[11px] text-muted">{shortDate(r.read_on).replace(/, \d{4}$/, "")}</span>
-                <span className="min-w-0 flex-1 truncate font-serif text-ink">{r.passage}</span>
-                <button
-                  type="button"
-                  aria-label="Remove reading"
-                  onClick={() => {
-                    setReadings((cur) => cur.filter((x) => x.id !== r.id))
-                    void deleteReading(r.id)
-                  }}
-                  className="press flex h-6 w-6 items-center justify-center rounded-full text-muted opacity-100 hover:text-rose md:opacity-0 md:group-hover:opacity-100"
-                >
-                  <X className="h-3 w-3" />
-                </button>
-              </motion.li>
-            ))}
-          </AnimatePresence>
-        </ul>
-      )}
-    </section>
   )
 }

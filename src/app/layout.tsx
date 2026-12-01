@@ -20,6 +20,8 @@ export const metadata: Metadata = {
 }
 
 export const viewport: Viewport = {
+  // Phone keyboards shrink the page instead of covering it, so what you type stays in view.
+  interactiveWidget: "resizes-content",
   themeColor: [
     { media: "(prefers-color-scheme: light)", color: "#f7f3ec" },
     { media: "(prefers-color-scheme: dark)", color: "#121010" },

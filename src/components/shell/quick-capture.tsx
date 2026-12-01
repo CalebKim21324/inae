@@ -110,7 +110,7 @@ export default function QuickCapture() {
               }}
               rows={3}
               placeholder="Anything. A feeling, an idea, a line you heard…"
-              className="mt-3 w-full resize-none bg-transparent font-serif text-lg text-ink outline-none placeholder:text-muted/70"
+              className="field-bare scroll-soft mt-2 max-h-[40dvh] resize-none bg-transparent font-serif text-lg text-ink outline-none placeholder:text-muted/70"
             />
             <div className="mt-3 flex items-center justify-between gap-3 text-xs text-muted">
               <Link href="/moments" onClick={() => setOpen(false)} className="press inline-flex items-center gap-1.5 hover:text-ink">

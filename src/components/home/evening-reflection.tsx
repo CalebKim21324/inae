@@ -65,7 +65,7 @@ export default function EveningReflection({ reflected, entryId }: { reflected: b
                     onChange={(e) => setValues((v) => ({ ...v, [p.key]: e.target.value }))}
                     onKeyDown={(e) => e.key === "Enter" && !e.nativeEvent.isComposing && any && (e.preventDefault(), save())}
                     placeholder={p.placeholder}
-                    className="mt-1 w-full bg-transparent font-serif text-lg text-ink outline-none placeholder:text-muted/60"
+                    className="field-bare mt-0.5 bg-transparent font-serif text-lg text-ink outline-none placeholder:text-muted/60"
                   />
                 </motion.label>
               ))}

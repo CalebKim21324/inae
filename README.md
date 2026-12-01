@@ -14,26 +14,29 @@ The mark is 인 taken apart into ㅇ ㅣ ㄴ, with the rose ㅇ rising like the 
 
 ## What's inside
 
-- **Today** · a home that follows the time of day. A live clock (English or 한국어, tap to switch), your current chapter, the day as a sun's path across your Google Calendar, a value to hold, a journal prompt, your week, recent moments, On this day, what's on your mind, and today's verse and prayers.
-  - Morning opens with the verse of the day and a value to start with.
-  - Evening turns into a short reflection (what to keep, what to let go, what you're thankful for) that's added to today's journal page.
-  - The sky behind everything shifts through dawn, day, golden hour and night.
-- **Journal** · distraction-free writing with autosave and an optional mood, grouped by month.
+- **Today** · one page with everything that matters, top to bottom.
+  - A full-screen sky at the real minute (the sun where it actually is, the moon and stars at night) with your greeting, a live clock (English or 한국어), and the word of the day in the NIV.
+  - Then a river runs down the page, stopping at: **Working toward** (long-term goals with why they matter, the next step and a countdown) and **Living by** (your values); **Your day** (a week of Google Calendar as a grid, with a live "now" line); **Today's page**; **Carrying** (verses that held you, what you're praying for, with your goals prayed for automatically, and what's on your mind); and **On this day**.
+  - Below, the river flows back through your journal pages, moments (as polaroids) and chapters, each coming into focus as you reach it.
+  - In the evening, a short reflection (keep, let go, thankful for) is added to today's journal page.
+- **Journal** · distraction-free writing with autosave and an optional mood, grouped by month. One tap suggests Korean spacing (띄어쓰기) and spelling fixes to review and apply.
 - **Moments** · a line, with photos if you have them. Without a photo, Inae draws a small emoji scene from the words. Photos are resized in the browser and kept in a private bucket.
 - **Timeline** · chapters (named seasons of life), journal pages and moments on one scrolling line.
-- **Values** · what you live by (drag to order), and a few gentle intentions for this week, month, season or year. Mark them grown, or let them go.
-- **Faith** · verses that held you (one rotates onto Today each day), prayers you're carrying and the ones that were answered, and a Bible reading log.
+- **Goals & values** · the big things you're working toward (a job, a home, a rhythm, a person), each with why it matters, the next step and a target month; the values underneath them (drag to order); and small intentions along the way.
+- **Faith** · the NIV word of the day, verses that held you (one comes forward on Today each day), and prayers you're carrying and the ones that were answered.
 - **Thoughts** · two-second capture from anywhere (Ctrl/⌘K, or + on phone). Keep what matters; let the rest go.
 
-Written for English and Korean side by side (Gowun Batang and Noto Sans KR are paired with the English fonts). Light, dark or system theme, gentle motion throughout, and none if your device asks for reduced motion. Works on a phone and installs to the home screen.
+Written for English and Korean side by side (Gowun Batang and Noto Sans KR are paired with the English fonts). Light, dark or system theme, gentle motion throughout, and none if your device asks for reduced motion. No sidebar: one floating menu on every page. Works on a phone and installs to the home screen.
 
 Coming next: a month in review, export, and whatever daily use shows is missing.
 
 ## Privacy
 
-Single-user by design. Sign-in is Google-only and limited to an allowlist of emails, and every database row is protected by Postgres row-level security. No analytics.
+Single-user by design. Sign-in is Google-only and limited to an allowlist of emails, and every database row is protected by Postgres row-level security. No analytics. The only outside request is Bible Gateway's public NIV verse of the day (nothing about you is sent).
 
-AI is optional and used in one place: if `ANTHROPIC_API_KEY` is set, Claude draws the emoji scene for a moment without a photo, and only that moment's one-line caption is sent. Without a key, a built-in keyword picker does it on the server.
+AI is optional and only used with `ANTHROPIC_API_KEY` set:
+- Claude draws the emoji scene for a moment without a photo. Only that moment's one-line caption is sent; without a key, a built-in keyword picker does it on the server.
+- In the journal, the 띄어쓰기 button sends that page to Claude to suggest Korean spacing and spelling fixes. It only runs when you press it, and nothing changes until you apply the fixes.
 
 ## Stack
 

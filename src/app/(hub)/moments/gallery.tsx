@@ -250,7 +250,7 @@ function Lightbox({
                   onBlur={saveCaption}
                   rows={caption.length > 80 ? 3 : 1}
                   placeholder="Add a line…"
-                  className="mt-2 w-full resize-none bg-transparent font-serif text-xl leading-snug text-ink outline-none placeholder:text-muted/60"
+                  className="field-bare mt-1 resize-none bg-transparent font-serif text-xl text-ink outline-none placeholder:text-muted/60"
                 />
                 {pending && <p className="text-[11px] text-muted">Saving…</p>}
               </div>

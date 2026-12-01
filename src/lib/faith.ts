@@ -2,8 +2,8 @@ import { daysBetween } from "@/lib/dates"
 
 export const DEFAULT_VERSE = {
   id: "default",
-  reference: "Hosea 6:6 · ESV",
-  text: "For I desire steadfast love and not sacrifice, the knowledge of God rather than burnt offerings.",
+  reference: "Hosea 6:6 · NIV",
+  text: "For I desire mercy, not sacrifice, and acknowledgment of God rather than burnt offerings.",
 }
 
 /** One saved verse per day, rotating through all of them; Hosea 6:6 until you save your own. */

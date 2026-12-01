@@ -65,6 +65,12 @@
 
 html {
   scroll-behavior: smooth;
+  /* Everything is sized in rem, so this scales the whole app: a calmer, zoomed-out feel
+     (about 85% on a laptop, 90% on a phone, where screens are small already). */
+  font-size: 90%;
+}
+@media (min-width: 768px) {
+  html { font-size: 85%; }
 }
 
 body {
@@ -150,13 +156,44 @@ em, i, cite, address, blockquote, dfn, var {
   color: var(--ink);
 }
 
-:focus-visible {
+/* Focus ring for buttons and links. Text fields show focus their own way (a border or a soft fill). */
+:focus-visible:not(input):not(textarea) {
   outline: 2px solid color-mix(in oklab, var(--rose) 60%, transparent);
   outline-offset: 2px;
   border-radius: 8px;
 }
 
+/* Text fields: room for tall Korean letters (ㅊ, ㅎ, ㅌ) so nothing is clipped. */
+input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="file"]),
+textarea {
+  line-height: 1.5;
+}
+
+/* A borderless field that still has room to breathe: padded, aligned with the text around it,
+   with a soft fill on hover and focus. */
+.field-bare {
+  border-radius: 0.75rem;
+  padding: 0.375rem 0.75rem;
+  margin-inline: -0.75rem;
+  width: calc(100% + 1.5rem);
+  transition: background-color 0.25s ease;
+}
+.field-bare:hover {
+  background: color-mix(in oklab, var(--raised) 55%, transparent);
+}
+.field-bare:focus {
+  background: color-mix(in oklab, var(--rose-soft) 40%, transparent);
+}
+
 /* Journal writing surface: calm serif, generous line height. */
+/* A quiet scrollbar for long writing boxes */
+.scroll-soft {
+  scrollbar-width: thin;
+  scrollbar-color: color-mix(in oklab, var(--muted) 45%, transparent) transparent;
+}
+.scroll-soft::-webkit-scrollbar { width: 6px; }
+.scroll-soft::-webkit-scrollbar-thumb { border-radius: 9999px; background: color-mix(in oklab, var(--muted) 45%, transparent); }
+
 .prose-journal {
   font-family: var(--font-newsreader), var(--font-serif-kr), Georgia, serif;
   font-size: 1.1875rem;
@@ -252,8 +289,81 @@ em, i, cite, address, blockquote, dfn, var {
   mix-blend-mode: normal;
 }
 
+/* ── Home: a little life everywhere ─────────────────────────────────────── */
+
+/* Soft light that slowly wanders inside a card */
+@keyframes drift {
+  0%   { transform: translate(0, 0) scale(1); }
+  33%  { transform: translate(18px, 14px) scale(1.08); }
+  66%  { transform: translate(-12px, 22px) scale(0.95); }
+  100% { transform: translate(0, 0) scale(1); }
+}
+.drift { animation: drift 16s ease-in-out infinite; }
+.drift-slow { animation: drift 24s ease-in-out infinite reverse; }
+
+/* An icon or mark that bobs gently */
+@keyframes float-y {
+  0%, 100% { transform: translateY(0) rotate(0deg); }
+  50% { transform: translateY(-4px) rotate(-4deg); }
+}
+.float-slow { animation: float-y 5s ease-in-out infinite; display: inline-block; }
+
+/* Photos drift in very slowly, like a film still */
+@keyframes kenburns {
+  from { transform: scale(1) translate(0, 0); }
+  to   { transform: scale(1.09) translate(-2%, -1.5%); }
+}
+.kenburns { animation: kenburns 18s ease-in-out infinite alternate; }
+
+/* A line that draws itself (use pathLength="1") */
+@keyframes draw { to { stroke-dashoffset: 0; } }
+.draw { stroke-dasharray: 1; stroke-dashoffset: 1; animation: draw 1.6s cubic-bezier(0.22, 1, 0.36, 1) 0.3s forwards; }
+
+/* Pop in with a little overshoot */
+@keyframes pop {
+  0%   { opacity: 0; transform: scale(0.3); }
+  70%  { opacity: 1; transform: scale(1.12); }
+  100% { opacity: 1; transform: scale(1); }
+}
+.pop { animation: pop 0.55s cubic-bezier(0.34, 1.56, 0.64, 1) both; }
+
+/* Today's soft heartbeat */
+@keyframes halo {
+  0%, 100% { box-shadow: 0 0 0 0 color-mix(in oklab, var(--rose) 35%, transparent); }
+  50% { box-shadow: 0 0 0 7px color-mix(in oklab, var(--rose) 0%, transparent); }
+}
+.halo { animation: halo 2.6s ease-in-out infinite; }
+
+/* ── Previews: paper and ink ──────────────────────────────────────────── */
+
+/* Paper grain over everything (fine noise, barely there) */
+.grain {
+  background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='220' height='220'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 0.55 0'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>");
+  opacity: 0.07;
+  mix-blend-mode: multiply;
+}
+.dark .grain { opacity: 0.1; mix-blend-mode: screen; filter: invert(1); }
+
+/* A drop cap, like the first letter of a chapter */
+.dropcap::first-letter {
+  float: left;
+  font-size: 3.6em;
+  line-height: 0.82;
+  padding: 0.08em 0.12em 0 0;
+  color: var(--rose);
+}
+
+/* Links whose underline draws in */
+.ink-link {
+  background: linear-gradient(currentColor, currentColor) no-repeat 0 100% / 30% 1px;
+  padding-bottom: 2px;
+  transition: background-size 0.5s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.ink-link:hover { background-size: 100% 1px; }
+
 @media (prefers-reduced-motion: reduce) {
-  .rise, .breathe, .breathe-slow, .art-float, .art-sprinkle, .star { animation: none; }
+  .rise, .breathe, .breathe-slow, .art-float, .art-sprinkle, .star, .drift, .drift-slow, .float-slow, .kenburns, .pop, .halo { animation: none; }
+  .draw { animation: none; stroke-dashoffset: 0; }
   .sky-layer { transition: none; }
   .press:active { transform: none; }
 }

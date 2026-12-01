@@ -7,7 +7,7 @@ export const NAV = [
   { href: "/moments", label: "Moments", icon: Images },
   { href: "/timeline", label: "Timeline", icon: Waypoints },
   { href: "/thoughts", label: "Thoughts", icon: Feather },
-  { href: "/values", label: "Values", icon: Compass },
+  { href: "/values", label: "Goals", icon: Compass },
   { href: "/faith", label: "Faith", icon: HandHeart },
 ] as const
 

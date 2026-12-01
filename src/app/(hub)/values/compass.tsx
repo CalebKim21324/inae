@@ -8,6 +8,7 @@ import { addGoal, addValue, deleteGoal, deleteValue, reorderValues, setGoalStatu
 import type { CoreValue, Goal, GoalHorizon, GoalStatus } from "@/lib/types"
 import { VALUE_TINTS as TINTS } from "@/lib/values"
 import { EASE, SPRING } from "@/components/motion"
+import LifeGoalsEditor from "./life-goals-editor"
 
 const tintOf = (values: CoreValue[], id: string | null) => {
   const i = values.findIndex((v) => v.id === id)
@@ -31,7 +32,8 @@ export default function Compass({ values: initialValues, goals: initialGoals }: 
   useEffect(() => setGoals(initialGoals), [initialGoals])
 
   return (
-    <div className="space-y-12">
+    <div className="space-y-14">
+      <LifeGoalsEditor values={values} goals={goals} setGoals={setGoals} />
       <Values values={values} setValues={setValues} />
       <Intentions values={values} goals={goals} setGoals={setGoals} />
     </div>
@@ -257,8 +259,8 @@ function Intentions({ values, goals, setGoals }: { values: CoreValue[]; goals: G
 
   return (
     <section>
-      <h2 className="label text-rose">Intentions</h2>
-      <p className="mt-1 text-[11px] text-muted">A few things you hope to grow toward. Finish them, or let them go; both are fine.</p>
+      <h2 className="label text-rose">Along the way</h2>
+      <p className="mt-1 text-[11px] text-muted">Smaller intentions for this week, month, season or year. Finish them, or let them go; both are fine.</p>
 
       {/* horizon tabs */}
       <div className="mt-4 flex gap-1 overflow-x-auto rounded-full border border-line bg-surface p-1">
@@ -287,8 +289,8 @@ function Intentions({ values, goals, setGoals }: { values: CoreValue[]; goals: G
           value={title}
           onChange={(e) => setTitle(e.target.value)}
           onKeyDown={(e) => enter(e, add)}
-          placeholder={`An intention for ${HORIZONS.find((h) => h.value === horizon)!.label.toLowerCase()}…`}
-          className="w-full bg-transparent font-serif text-lg text-ink outline-none placeholder:text-muted/60"
+          placeholder={horizon === "life" ? "Something you're working toward: a job, a home, a rhythm…" : `An intention for ${HORIZONS.find((h) => h.value === horizon)!.label.toLowerCase()}…`}
+          className="field-bare bg-transparent font-serif text-lg text-ink outline-none placeholder:text-muted/60"
         />
         <div className="mt-3 flex flex-wrap items-center gap-1.5">
           {values.length > 0 && <span className="mr-1 text-[11px] text-muted">Grows from</span>}
@@ -324,7 +326,7 @@ function Intentions({ values, goals, setGoals }: { values: CoreValue[]; goals: G
         <AnimatePresence initial={false}>
           {open.length === 0 && (
             <motion.p key="empty" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} className="mt-4 text-sm text-muted">
-              Nothing held for {HORIZONS.find((h) => h.value === horizon)!.label.toLowerCase()}. That&apos;s allowed too.
+              {horizon === "life" ? "What are you working toward?" : <>Nothing held for {HORIZONS.find((h) => h.value === horizon)!.label.toLowerCase()}. That&apos;s allowed too.</>}
             </motion.p>
           )}
         </AnimatePresence>

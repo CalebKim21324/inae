@@ -6,6 +6,7 @@ import { redirect } from "next/navigation"
 import { createClient } from "@/lib/supabase/server"
 import { isoDay, promptFor, shiftDay } from "@/lib/dates"
 import { drawArt } from "@/lib/art-ai"
+import { proofread } from "@/lib/proofread"
 import type { GoalHorizon, GoalStatus, ThoughtStatus } from "@/lib/types"
 
 /* ── Session ─────────────────────────────────────────────────────────────── */
@@ -14,6 +15,16 @@ export async function signOut() {
   const supabase = await createClient()
   await supabase.auth.signOut()
   redirect("/login")
+}
+
+/* ── Proofreading ───────────────────────────────────────────────────────── */
+
+/** Korean spacing + spelling suggestions for a journal page (only when you ask). */
+export async function checkSpacing(text: string) {
+  const supabase = await createClient()
+  const { data } = await supabase.auth.getClaims()
+  if (!data?.claims) return { ok: false as const, error: "Sign in again to use this." }
+  return proofread(String(text ?? ""))
 }
 
 /* ── Chapters ────────────────────────────────────────────────────────────── */
@@ -240,15 +251,39 @@ export async function reorderValues(ids: string[]) {
   touchValues()
 }
 
-const HORIZONS: GoalHorizon[] = ["week", "month", "season", "year"]
+const HORIZONS: GoalHorizon[] = ["life", "week", "month", "season", "year"]
 
-export async function addGoal(input: { title: string; horizon: GoalHorizon; value_id: string | null }) {
+type GoalDetails = { note?: string | null; next_step?: string | null; due_on?: string | null }
+
+/** Optional details, trimmed; only the ones given are sent (so short intentions work before 0003 is run). */
+const goalDetails = (d: GoalDetails) => {
+  const out: Record<string, string | null> = {}
+  for (const k of ["note", "next_step", "due_on"] as const) if (d[k] !== undefined) out[k] = d[k]?.trim() || null
+  if (out.due_on && !DAY.test(out.due_on)) out.due_on = null
+  return out
+}
+
+export async function addGoal(input: { title: string; horizon: GoalHorizon; value_id: string | null } & GoalDetails) {
   const title = input.title.trim()
   if (!title || !HORIZONS.includes(input.horizon)) return { ok: false as const }
   const supabase = await createClient()
   const { data, error } = await supabase
     .from("goals")
-    .insert({ title, horizon: input.horizon, value_id: input.value_id || null })
+    .insert({ title, horizon: input.horizon, value_id: input.value_id || null, ...goalDetails(input) })
+    .select("*")
+    .single()
+  touchValues()
+  return error ? { ok: false as const } : { ok: true as const, goal: data }
+}
+
+export async function updateGoal(id: string, input: { title: string; value_id: string | null } & GoalDetails) {
+  const title = input.title.trim()
+  if (!title) return { ok: false as const }
+  const supabase = await createClient()
+  const { data, error } = await supabase
+    .from("goals")
+    .update({ title, value_id: input.value_id || null, ...goalDetails(input) })
+    .eq("id", id)
     .select("*")
     .single()
   touchValues()
@@ -275,8 +310,10 @@ const touchFaith = () => {
 }
 
 export async function addVerse(input: { reference: string; text: string; note: string }) {
-  const reference = input.reference.trim()
+  let reference = input.reference.trim()
   if (!reference) return { ok: false as const }
+  // NIV unless you say otherwise (or it's a Korean reference like 시편 23:1)
+  if (!/·|(NIV|ESV|KJV|NKJV|NLT|NASB|CSB|MSG|WEB|RSV|NRSV|AMP)/i.test(reference) && !/[가-힣]/.test(reference)) reference += " · NIV"
   const supabase = await createClient()
   const { data, error } = await supabase
     .from("verses")

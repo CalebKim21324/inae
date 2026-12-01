@@ -1,9 +1,10 @@
 import type { Metadata } from "next"
 
 import { createClient } from "@/lib/supabase/server"
-import { isoDay, shiftDay } from "@/lib/dates"
+import { isoDay } from "@/lib/dates"
 import { verseOfDay } from "@/lib/faith"
-import type { Prayer, Reading, Verse } from "@/lib/types"
+import { wordOfDay } from "@/lib/votd"
+import type { Prayer, Verse } from "@/lib/types"
 import { Item, Stagger } from "@/components/motion"
 import Sanctuary from "./sanctuary"
 
@@ -13,12 +14,13 @@ export const dynamic = "force-dynamic"
 export default async function FaithPage() {
   const supabase = await createClient()
   const today = isoDay()
-  const [versesRes, prayersRes, readingsRes] = await Promise.all([
+  const [versesRes, prayersRes, goalsRes] = await Promise.all([
     supabase.from("verses").select("*").order("saved_on", { ascending: false }).order("created_at", { ascending: false }),
     supabase.from("prayers").select("*").order("prayed_on", { ascending: false }).order("created_at", { ascending: false }),
-    supabase.from("readings").select("*").gte("read_on", shiftDay(today, { days: -89 })).order("read_on", { ascending: false }).order("created_at", { ascending: false }),
+    supabase.from("goals").select("id, title").eq("horizon", "life").eq("status", "open").order("created_at"),
   ])
   const verses = (versesRes.data ?? []) as Verse[]
+  const word = await wordOfDay(verses, today)
 
   return (
     <Stagger className="mx-auto max-w-5xl">
@@ -27,13 +29,28 @@ export default async function FaithPage() {
         <h1 className="mt-2 font-serif text-4xl text-ink">Faith</h1>
         <p className="mt-2 text-sm text-ink-soft">Words that held you, prayers you&apos;ve carried, and what you&apos;ve been reading. A quiet record of walking with God.</p>
       </Item>
-      <Item className="mt-8">
+      <Item className="mt-10">
+        <figure className="relative max-w-3xl border-l-2 border-rose/40 py-1 pl-6">
+          <p className="label text-rose">Word of the day</p>
+          <blockquote className="mt-3 font-serif text-2xl leading-relaxed text-ink md:text-[1.7rem]">&ldquo;{word.text}&rdquo;</blockquote>
+          <figcaption className="label mt-4">
+            {word.link ? (
+              <a href={word.link} target="_blank" rel="noreferrer" className="hover:text-rose">
+                {word.reference} ↗
+              </a>
+            ) : (
+              word.reference
+            )}
+          </figcaption>
+        </figure>
+      </Item>
+      <Item className="mt-12">
         <Sanctuary
           today={today}
           verses={verses}
           todaysVerseId={verseOfDay(verses, today).id}
           prayers={(prayersRes.data ?? []) as Prayer[]}
-          readings={(readingsRes.data ?? []) as Reading[]}
+          goals={goalsRes.data ?? []}
         />
       </Item>
     </Stagger>
