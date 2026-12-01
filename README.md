@@ -6,11 +6,27 @@
 
 A quiet, private place to keep your days.
 
-**Live:** [inae-alpha.vercel.app](https://inae-alpha.vercel.app) (sign-in limited to the owner)
+**Live demo (sample data, no sign-in):** [inae-alpha.vercel.app/demo](https://inae-alpha.vercel.app/demo)
 
 인애 (in-ae) is the Korean word for hesed: steadfast, loving-kindness (Hosea 6:6). Inae isn't a productivity app. It's a place to be yourself, keep what's on your mind, write about your days, and come back to them later, because time goes by fast.
 
 The mark is 인 taken apart into ㅇ ㅣ ㄴ, with the rose ㅇ rising like the sun.
+
+<!-- SCREENSHOTS -->
+
+## Why I built it
+
+In my last semester at Ohio State I noticed the days were starting to blur together. My journal lived in one app, my goals in another, verses in my notes, my schedule in Google Calendar, and photos nowhere in particular. I wanted one page I'd open every morning that holds all of it: what I'm working toward, what my day looks like, the word I'm carrying, and the moments I don't want to lose. I use it every day on my laptop and phone, and every feature here came from that daily use.
+
+## Technical highlights
+
+- **One page, one round trip.** Today is a React Server Component that loads goals, values, verses, prayers, journal pages, moments, chapters and a week of calendar events in a single parallel batch, then streams a client-side page whose motion is driven by scroll position (`motion` `useScroll`).
+- **Security by default.** Supabase Auth (Google only, email allowlist) with JWTs verified locally in middleware (`getClaims`, no network hop per request); Postgres row-level security on every table; photos in a private bucket under per-user paths, served through short-lived signed URLs that are cached to avoid re-signing.
+- **A sky at the real minute.** Sky colours are blended between 12 keyframes across the day, the sun follows an arc from sunrise to sunset, and the moon and stars come out at night, all rendered so the server's HTML and the browser agree (no hydration flash).
+- **Calendar from a private iCal feed.** Parsed with `node-ical`, recurring events expanded, time-zone correct, laid out as a week grid with overlap lanes and a live "now" line; parsed feeds are cached in memory for 10 minutes.
+- **Claude where it helps, never required.** Structured outputs (JSON Schema) for drawing moment scenes and for Korean spacing/spelling suggestions. Suggested edits are verified against the text, shown as a character-level diff, and only applied when you accept them. Every AI path has a non-AI fallback.
+- **Korean as a first-class language.** IME-safe Enter handling (`isComposing`), `word-break: keep-all`, paired Hangul fonts, field metrics tall enough for Hangul, and `interactive-widget=resizes-content` so the phone keyboard never covers what you're typing.
+- **Small operational details.** A daily Vercel cron keeps the free Supabase project from pausing; the NIV verse of the day is fetched with an hour of caching and a curated fallback; reduced-motion users get a still page.
 
 ## What's inside
 

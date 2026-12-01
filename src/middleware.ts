@@ -3,7 +3,8 @@ import { createServerClient } from "@supabase/ssr"
 
 import { SUPABASE_KEY, SUPABASE_URL, isSupabaseConfigured } from "@/lib/supabase/config"
 
-const PUBLIC_PATHS = ["/login", "/setup", "/auth"]
+// /demo is a public showcase with made-up data; nothing in it reads or writes the database.
+const PUBLIC_PATHS = ["/login", "/setup", "/auth", "/demo"]
 
 /**
  * Keeps the Supabase session fresh on every request and sends signed-out
