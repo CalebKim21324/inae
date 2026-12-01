@@ -12,7 +12,21 @@ A quiet, private place to keep your days.
 
 The mark is 인 taken apart into ㅇ ㅣ ㄴ, with the rose ㅇ rising like the sun.
 
-<!-- SCREENSHOTS -->
+![Today: the sky at golden hour with the word of the day and a live clock](docs/screenshots/today-sky.jpg)
+
+| Goals, values and the week | Today's page and what you're carrying |
+| --- | --- |
+| ![Working toward, Living by, and a week calendar grid](docs/screenshots/today-goals-week.jpg) | ![Today's page, saved verses and prayers](docs/screenshots/today-page-carrying.jpg) |
+
+![The river: past journal pages and moments coming into focus as you scroll](docs/screenshots/today-river.jpg)
+
+<p align="center">
+  <img src="docs/screenshots/mobile-sky.jpg" width="30%" alt="Phone: the sky" />
+  <img src="docs/screenshots/mobile-goals.jpg" width="30%" alt="Phone: goals" />
+  <img src="docs/screenshots/mobile-day.jpg" width="30%" alt="Phone: your day" />
+</p>
+
+<sub>Screenshots from the <a href="https://inae-alpha.vercel.app/demo">demo</a>, which uses made-up data.</sub>
 
 ## Why I built it
 
